@@ -1,10 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { CheckCheck, QrCode, RotateCcw, Send, X } from 'lucide-react';
-import { MenuEntry, OrderParts, OrderTicket } from '../types/order';
+import { MenuEntry, OrderBuilderDraft, OrderParts, OrderTicket } from '../types/order';
 
 interface OrderScreenAProps {
   menuEntries: MenuEntry[];
   recentOrders: OrderTicket[];
+  draft: OrderBuilderDraft;
+  onChangeDraft: React.Dispatch<React.SetStateAction<OrderBuilderDraft>>;
   isPeerConnected: boolean;
   peerName: string;
   onSendOrder: (
@@ -48,24 +50,24 @@ function getMilkSwatchColor(milkName: string): string | null {
 export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   menuEntries,
   recentOrders,
+  draft,
+  onChangeDraft,
   isPeerConnected,
   peerName,
   onSendOrder,
   onShareOrderQR,
   onOpenPairing,
 }) => {
-  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
-  const [milkState, setMilkState] = useState<{ mode: 'auto' | 'custom' | 'none'; name: string }>({
-    mode: 'auto',
-    name: '',
-  });
-  const [selectedDrinkId, setSelectedDrinkId] = useState<string | null>(null);
-  const [selectedSugarKey, setSelectedSugarKey] = useState<string | null>(null);
-  const [selectedSweetenerKey, setSelectedSweetenerKey] = useState<string | null>(null);
-  const [selectedSyrupIds, setSelectedSyrupIds] = useState<string[]>([]);
-  const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>([]);
-
-  const [customerName, setCustomerName] = useState('');
+  const {
+    selectedSizeId,
+    milkState,
+    selectedDrinkId,
+    selectedSugarKey,
+    selectedSweetenerKey,
+    selectedSyrupIds,
+    selectedModifierIds,
+    customerName,
+  } = draft;
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   const sizeEntries = useMemo(
@@ -160,7 +162,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
 
   const hasAnySelection =
     Boolean(selectedSizeId) ||
-    milkState.mode === 'custom' ||
+    milkState.mode !== 'auto' ||
     Boolean(selectedDrinkId) ||
     Boolean(selectedSugarKey) ||
     Boolean(selectedSweetenerKey) ||
@@ -170,14 +172,16 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   const canSend = builtOrder.decodedTitle.trim().length > 0;
 
   const resetBuilder = () => {
-    setSelectedSizeId(null);
-    setMilkState({ mode: 'auto', name: '' });
-    setSelectedDrinkId(null);
-    setSelectedSugarKey(null);
-    setSelectedSweetenerKey(null);
-    setSelectedSyrupIds([]);
-    setSelectedModifierIds([]);
-    setCustomerName('');
+    onChangeDraft({
+      selectedSizeId: null,
+      milkState: { mode: 'auto', name: '' },
+      selectedDrinkId: null,
+      selectedSugarKey: null,
+      selectedSweetenerKey: null,
+      selectedSyrupIds: [],
+      selectedModifierIds: [],
+      customerName: '',
+    });
   };
 
   const handleSend = () => {
@@ -194,26 +198,33 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   const handleSelectMilk = (milkName: string) => {
     const isSameAsActive =
       effectiveMilkName.trim().toLowerCase() === milkName.trim().toLowerCase();
-    if (isSameAsActive) {
-      setMilkState({ mode: 'none', name: '' });
-    } else {
-      setMilkState({ mode: 'custom', name: milkName });
-    }
+    onChangeDraft((prev) => ({
+      ...prev,
+      milkState: isSameAsActive ? { mode: 'none', name: '' } : { mode: 'custom', name: milkName },
+    }));
   };
 
   const handleToggleNoMilk = () => {
-    if (milkState.mode === 'none') {
-      setMilkState({ mode: 'auto', name: '' });
-    } else {
-      setMilkState({ mode: 'none', name: '' });
-    }
+    onChangeDraft((prev) => ({
+      ...prev,
+      milkState:
+        prev.milkState.mode === 'none'
+          ? { mode: 'auto', name: '' }
+          : { mode: 'none', name: '' },
+    }));
   };
 
-  const toggleMultiId = (
-    id: string,
-    setter: React.Dispatch<React.SetStateAction<string[]>>
+  const toggleMultiField = (
+    field: 'selectedSyrupIds' | 'selectedModifierIds',
+    id: string
   ) => {
-    setter((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    onChangeDraft((prev) => {
+      const list = prev[field];
+      return {
+        ...prev,
+        [field]: list.includes(id) ? list.filter((item) => item !== id) : [...list, id],
+      };
+    });
   };
 
   const latestSent = recentOrders.slice(0, 3);
@@ -263,14 +274,16 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                 type="text"
                 maxLength={32}
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={(e) =>
+                  onChangeDraft((prev) => ({ ...prev, customerName: e.target.value }))
+                }
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
                     if (canSend) handleSend();
                     else nameInputRef.current?.blur();
                   } else if (e.key === 'Escape') {
-                    setCustomerName('');
+                    onChangeDraft((prev) => ({ ...prev, customerName: '' }));
                   }
                 }}
                 aria-label="Customer name (optional)"
@@ -280,7 +293,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
               {customerName.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setCustomerName('')}
+                  onClick={() => onChangeDraft((prev) => ({ ...prev, customerName: '' }))}
                   aria-label="Clear customer name"
                   className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
                 >
@@ -363,7 +376,10 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() =>
-                      setSelectedSizeId((prev) => (prev === entry.id ? null : entry.id))
+                      onChangeDraft((prev) => ({
+                        ...prev,
+                        selectedSizeId: prev.selectedSizeId === entry.id ? null : entry.id,
+                      }))
                     }
                     className={`${optionBtnBase} min-h-[42px] justify-center text-center ${
                       active ? optionBtnActive : optionBtnInactive
@@ -434,7 +450,10 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() =>
-                    setSelectedDrinkId((prev) => (prev === entry.id ? null : entry.id))
+                    onChangeDraft((prev) => ({
+                      ...prev,
+                      selectedDrinkId: prev.selectedDrinkId === entry.id ? null : entry.id,
+                    }))
                   }
                   className={`${optionBtnBase} min-h-[44px] lg:min-h-[46px] justify-center text-center ${
                     active ? optionBtnActive : optionBtnInactive
@@ -460,7 +479,10 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() =>
-                      setSelectedSugarKey((prev) => (prev === opt.key ? null : opt.key))
+                      onChangeDraft((prev) => ({
+                        ...prev,
+                        selectedSugarKey: prev.selectedSugarKey === opt.key ? null : opt.key,
+                      }))
                     }
                     className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-lg font-extrabold ${
                       active ? optionBtnActive : optionBtnInactive
@@ -484,7 +506,11 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() =>
-                      setSelectedSweetenerKey((prev) => (prev === opt.key ? null : opt.key))
+                      onChangeDraft((prev) => ({
+                        ...prev,
+                        selectedSweetenerKey:
+                          prev.selectedSweetenerKey === opt.key ? null : opt.key,
+                      }))
                     }
                     className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-lg font-extrabold ${
                       active ? optionBtnActive : optionBtnInactive
@@ -509,7 +535,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   key={entry.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => toggleMultiId(entry.id, setSelectedSyrupIds)}
+                  onClick={() => toggleMultiField('selectedSyrupIds', entry.id)}
                   className={`${optionBtnBase} min-h-[46px] justify-center text-center ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
@@ -537,7 +563,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   key={entry.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => toggleMultiId(entry.id, setSelectedModifierIds)}
+                  onClick={() => toggleMultiField('selectedModifierIds', entry.id)}
                   className={`${optionBtnBase} min-h-[46px] justify-center text-center ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}

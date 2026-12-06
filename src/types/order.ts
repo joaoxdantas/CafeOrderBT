@@ -25,6 +25,17 @@ export interface OrderParts {
   sweeteners: string[];
 }
 
+export interface OrderBuilderDraft {
+  selectedSizeId: string | null;
+  milkState: { mode: 'auto' | 'custom' | 'none'; name: string };
+  selectedDrinkId: string | null;
+  selectedSugarKey: string | null;
+  selectedSweetenerKey: string | null;
+  selectedSyrupIds: string[];
+  selectedModifierIds: string[];
+  customerName: string;
+}
+
 export interface OrderTicket {
   id: string;
   orderNumber: number;

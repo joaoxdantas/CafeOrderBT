@@ -31,11 +31,23 @@ import { usePeerLink } from './lib/webrtc';
 import {
   DeviceProfile,
   MenuEntry,
+  OrderBuilderDraft,
   OrderParts,
   OrderPrepStatus,
   OrderTicket,
   ScreenRole,
 } from './types/order';
+
+export const EMPTY_ORDER_DRAFT: OrderBuilderDraft = {
+  selectedSizeId: null,
+  milkState: { mode: 'auto', name: '' },
+  selectedDrinkId: null,
+  selectedSugarKey: null,
+  selectedSweetenerKey: null,
+  selectedSyrupIds: [],
+  selectedModifierIds: [],
+  customerName: '',
+};
 
 function playOrderChime() {
   try {
@@ -82,6 +94,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isPairingOpen, setIsPairingOpen] = useState(false);
   const [prefillMenuCode, setPrefillMenuCode] = useState('');
+  const [orderDraft, setOrderDraft] = useState<OrderBuilderDraft>(EMPTY_ORDER_DRAFT);
   const [orderQRState, setOrderQRState] = useState<{
     mode: 'share' | 'scan' | null;
     order: OrderTicket | null;
@@ -441,6 +454,8 @@ export default function App() {
           <OrderScreenA
             menuEntries={menuEntries}
             recentOrders={orders.filter((o) => o.direction !== 'received')}
+            draft={orderDraft}
+            onChangeDraft={setOrderDraft}
             isPeerConnected={isPeerConnected}
             peerName={peer.peerName}
             onSendOrder={handleSendOrder}

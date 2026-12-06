@@ -104,6 +104,146 @@ function resolveOrderParts(order: OrderTicket, menuEntries: MenuEntry[]): OrderP
   return decodeOrderShorthand(order.rawCode, menuEntries).parts;
 }
 
+interface AcronymToken {
+  text: string;
+  colorClass: string;
+}
+
+function getSizeAcronym(sizeName: string, menuEntries: MenuEntry[]): string {
+  const s = sizeName.trim().toLowerCase();
+  if (s.includes('small') || s === 's' || s === 'sm') return 'S';
+  if (s.includes('medium') || s.includes('regular') || s === 'm' || s === 'med') return 'M';
+  if (s.includes('large') || s === 'l' || s === 'lg') return 'L';
+  const entry = menuEntries.find(
+    (e) => e.category === 'size' && e.name.trim().toLowerCase() === s
+  );
+  return (entry?.code || sizeName.trim().slice(0, 2)).toUpperCase();
+}
+
+function getMilkAcronym(milkName: string, menuEntries: MenuEntry[]): string {
+  const m = milkName.trim().toLowerCase();
+  if (m.includes('almond')) return 'A';
+  if (m.includes('oat')) return 'O';
+  if (m.includes('soy')) return 'SOY';
+  if (m.includes('skim') || m === 'sk' || m === 'n') return 'SK';
+  if (m.includes('lactose') || m === 'lf') return 'LF';
+  if (m.includes('full') || m === 'fc' || m === 'f') return 'FC';
+  const entry = menuEntries.find(
+    (e) => e.category === 'milk' && e.name.trim().toLowerCase() === m
+  );
+  return (entry?.code || milkName.trim().slice(0, 3)).toUpperCase();
+}
+
+function getDrinkAcronym(drinkName: string, menuEntries: MenuEntry[]): string {
+  const d = drinkName.trim().toLowerCase();
+  if (d.includes('cappuccino')) return 'CAP';
+  if (d === 'latte' || d.includes('latte')) return 'L';
+  if (d.includes('flat white')) return 'FW';
+  if (d.includes('long black')) return 'LB';
+  if (d.includes('espresso')) return 'ESP';
+  if (d.includes('piccolo')) return 'PIC';
+  if (d.includes('mocha')) return 'MOC';
+  if (d.includes('macchiato')) return 'MAC';
+  if (d.includes('hot chocolate')) return 'HC';
+  if (d.includes('chai')) return 'CH';
+  if (d.includes('matcha')) return 'MAT';
+  if (d === 'tea' || d.includes(' tea')) return 'TEA';
+  if (d.includes('magic')) return 'MG';
+  const entry = menuEntries.find(
+    (e) => e.category === 'drink' && e.name.trim().toLowerCase() === d
+  );
+  return (entry?.code || drinkName.trim().slice(0, 3)).toUpperCase();
+}
+
+function getModifierAcronym(modName: string, menuEntries: MenuEntry[]): string {
+  const m = modName.trim().toLowerCase();
+  if (m.includes('extra shot') || m === '+') return '+';
+  if (m.includes('strong')) return 'STR';
+  if (m.includes('decaf')) return 'DEC';
+  if (m.includes('iced')) return 'ICE';
+  if (m.includes('extra hot')) return 'XH';
+  if (m.includes('warm')) return 'WRM';
+  if (m.includes('ristretto')) return 'RIS';
+  if (m.includes('half') || m.includes('less')) return '1/2';
+  if (m.includes('vanilla')) return 'VAN';
+  if (m.includes('caramel')) return 'CAR';
+  if (m.includes('hazelnut')) return 'HAZ';
+  if (m.includes('honey')) return 'HON';
+  const entry = menuEntries.find(
+    (e) =>
+      (e.category === 'modifier' || e.category === 'syrup') &&
+      e.name.trim().toLowerCase() === m
+  );
+  return (entry?.code || modName.trim().slice(0, 3)).toUpperCase();
+}
+
+function getSweetenerAcronym(sweetenerName: string): string {
+  const s = sweetenerName.trim().toLowerCase();
+  const eqMatch = s.match(/^(\d+\/\d+|\d+)\s*equal/);
+  if (eqMatch) return `${eqMatch[1]}=`;
+  const sugMatch = s.match(/^(\d+\/\d+|\d+)\s*sugar/);
+  if (sugMatch) return sugMatch[1];
+  if (s === '=') return '1=';
+  return sweetenerName.trim().toUpperCase();
+}
+
+function buildOrderAcronymTokens(
+  parts: OrderParts,
+  menuEntries: MenuEntry[],
+  fallbackTitle: string
+): AcronymToken[] {
+  const tokens: AcronymToken[] = [];
+
+  for (const s of parts.sizes) {
+    if (!s.trim()) continue;
+    tokens.push({
+      text: getSizeAcronym(s, menuEntries),
+      colorClass: 'text-[#1C1917]',
+    });
+  }
+
+  for (const m of parts.milks) {
+    if (!m.trim()) continue;
+    tokens.push({
+      text: getMilkAcronym(m, menuEntries),
+      colorClass: getMilkTextColor(m),
+    });
+  }
+
+  for (const d of parts.drinks) {
+    if (!d.trim()) continue;
+    tokens.push({
+      text: getDrinkAcronym(d, menuEntries),
+      colorClass: 'text-[#1C1917]',
+    });
+  }
+
+  for (const mod of parts.modifiers) {
+    if (!mod.trim()) continue;
+    tokens.push({
+      text: getModifierAcronym(mod, menuEntries),
+      colorClass: 'text-[#1C1917]',
+    });
+  }
+
+  for (const sw of parts.sweeteners) {
+    if (!sw.trim()) continue;
+    tokens.push({
+      text: getSweetenerAcronym(sw),
+      colorClass: 'text-[#1C1917]',
+    });
+  }
+
+  if (tokens.length === 0 && fallbackTitle.trim()) {
+    tokens.push({
+      text: fallbackTitle.trim().toUpperCase(),
+      colorClass: 'text-[#1C1917]',
+    });
+  }
+
+  return tokens;
+}
+
 const MILK_LEGEND = [
   { label: 'Almond', swatch: 'bg-[#C93B32]' },
   { label: 'Soy', swatch: 'bg-[#FACC15]' },
@@ -503,6 +643,11 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             <AnimatePresence initial={false} mode="popLayout">
               {queuedOrders.map((order, idx) => {
                 const parts = resolveOrderParts(order, menuEntries);
+                const acronymTokens = buildOrderAcronymTokens(
+                  parts,
+                  menuEntries,
+                  order.decodedTitle
+                );
                 const sizeText = parts.sizes.join(' ') || 'Standard';
                 const milkText = parts.milks.join(' · ');
                 const drinkText = parts.drinks.join(' · ') || order.decodedTitle;
@@ -516,15 +661,15 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -48 }}
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className={`flex w-[240px] sm:w-[252px] lg:w-[264px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-white ${
+                    className={`flex min-h-[390px] sm:min-h-[420px] lg:min-h-[450px] w-[258px] sm:w-[272px] lg:w-[286px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-white ${
                       idx === 0
                         ? 'border-2 border-[#1C1917] shadow-md'
                         : 'border border-[#E5DEC9]'
                     }`}
                   >
-                    <div>
+                    <div className="flex flex-1 flex-col">
                       {/* Ticket Meta Header */}
-                      <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm text-[#6B645C]">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm sm:text-base text-[#6B645C]">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <span className="font-mono font-bold text-[#1C1917] tabular-nums shrink-0">
                             #{String(order.orderNumber).padStart(2, '0')}
@@ -538,25 +683,42 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                             </>
                           )}
                         </div>
-                        <span className="font-mono text-xs font-medium tabular-nums shrink-0">
+                        <span className="font-mono text-xs sm:text-sm font-medium tabular-nums shrink-0">
                           {formatTime(order.createdAt)}
                         </span>
                       </div>
 
-                      {/* Vertical Ticket Body: Size & Drink First (Bigger), Bold Milk, Emoji Modifiers */}
-                      <div className="space-y-2.5 p-4">
-                        <div className="space-y-0.5">
-                          <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                      {/* Big Colored Acronym Title */}
+                      <div className="border-b border-[#E5DEC9] bg-[#FBF9F5] px-4 py-3.5">
+                        <h2
+                          aria-label={order.decodedTitle}
+                          className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-sans text-3xl sm:text-4xl lg:text-[40px] font-black leading-none tracking-wide"
+                        >
+                          {acronymTokens.map((tok, tIdx) => (
+                            <span
+                              key={`${order.id}-tok-${tIdx}`}
+                              className={tok.colorClass}
+                            >
+                              {tok.text}
+                            </span>
+                          ))}
+                        </h2>
+                      </div>
+
+                      {/* Vertical Ticket Body: Bigger Letters */}
+                      <div className="flex-1 space-y-3 p-4 sm:p-5">
+                        <div className="space-y-1">
+                          <p className="font-sans text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
                             {sizeText}
                           </p>
-                          <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                          <p className="font-sans text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
                             {drinkText}
                           </p>
                         </div>
 
                         {milkText && (
                           <p
-                            className={`font-sans text-lg lg:text-xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                            className={`font-sans text-xl sm:text-2xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
                               milkText
                             )}`}
                           >
@@ -565,16 +727,16 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         )}
 
                         {extras.length > 0 && (
-                          <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2">
+                          <div className="space-y-2 border-t border-[#E5DEC9] pt-2.5">
                             {extras.map((extra, eIdx) => {
                               const emoji = getExtraEmoji(extra, menuEntries);
                               return (
                                 <p
                                   key={`${order.id}-ext-${eIdx}`}
-                                  className="flex items-center gap-2 font-sans text-base lg:text-[17px] font-bold leading-snug tracking-tight text-[#1C1917]"
+                                  className="flex items-center gap-2.5 font-sans text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#1C1917]"
                                 >
                                   {emoji && (
-                                    <span aria-hidden="true" className="text-xl leading-none">
+                                    <span aria-hidden="true" className="text-2xl leading-none">
                                       {emoji}
                                     </span>
                                   )}
@@ -586,7 +748,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         )}
 
                         {showRecipes && order.recipeNote && (
-                          <p className="border-t border-[#E5DEC9] pt-2 text-xs sm:text-sm leading-snug text-[#6B645C]">
+                          <p className="border-t border-[#E5DEC9] pt-2.5 text-sm leading-snug text-[#6B645C]">
                             {order.recipeNote}
                           </p>
                         )}
@@ -598,7 +760,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       <button
                         type="button"
                         onClick={() => onMarkReady(order.id)}
-                        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A6243] px-4 py-2.5 text-base font-bold text-white transition-colors hover:bg-[#225036]"
+                        className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A6243] px-4 py-3 text-lg font-bold text-white transition-colors hover:bg-[#225036]"
                       >
                         <Check className="h-5 w-5" />
                         <span>Mark Ready</span>
@@ -623,6 +785,11 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
         <div className="flex snap-x snap-mandatory items-stretch gap-3.5 lg:gap-4 overflow-x-auto pb-2">
           {readyOrders.map((order) => {
             const parts = resolveOrderParts(order, menuEntries);
+            const acronymTokens = buildOrderAcronymTokens(
+              parts,
+              menuEntries,
+              order.decodedTitle
+            );
             const sizeText = parts.sizes.join(' ') || 'Standard';
             const milkText = parts.milks.join(' · ');
             const drinkText = parts.drinks.join(' · ') || order.decodedTitle;
@@ -631,10 +798,10 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             return (
               <article
                 key={order.id}
-                className="flex w-[240px] sm:w-[252px] lg:w-[264px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#E5DEC9] bg-white opacity-90"
+                className="flex min-h-[390px] sm:min-h-[420px] lg:min-h-[450px] w-[258px] sm:w-[272px] lg:w-[286px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#E5DEC9] bg-white opacity-90"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm text-[#6B645C]">
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm sm:text-base text-[#6B645C]">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span className="font-mono font-bold text-[#1C1917] tabular-nums shrink-0">
                         #{String(order.orderNumber).padStart(2, '0')}
@@ -648,23 +815,40 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         </>
                       )}
                     </div>
-                    <span className="font-mono text-xs font-medium tabular-nums shrink-0">
+                    <span className="font-mono text-xs sm:text-sm font-medium tabular-nums shrink-0">
                       {formatTime(order.updatedAt)}
                     </span>
                   </div>
 
-                  <div className="space-y-2.5 p-4">
-                    <div className="space-y-0.5">
-                      <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                  {/* Big Colored Acronym Title */}
+                  <div className="border-b border-[#E5DEC9] bg-[#FBF9F5] px-4 py-3.5">
+                    <h2
+                      aria-label={order.decodedTitle}
+                      className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-sans text-3xl sm:text-4xl lg:text-[40px] font-black leading-none tracking-wide"
+                    >
+                      {acronymTokens.map((tok, tIdx) => (
+                        <span
+                          key={`${order.id}-done-tok-${tIdx}`}
+                          className={tok.colorClass}
+                        >
+                          {tok.text}
+                        </span>
+                      ))}
+                    </h2>
+                  </div>
+
+                  <div className="flex-1 space-y-3 p-4 sm:p-5">
+                    <div className="space-y-1">
+                      <p className="font-sans text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
                         {sizeText}
                       </p>
-                      <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                      <p className="font-sans text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
                         {drinkText}
                       </p>
                     </div>
                     {milkText && (
                       <p
-                        className={`font-sans text-lg lg:text-xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                        className={`font-sans text-xl sm:text-2xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
                           milkText
                         )}`}
                       >
@@ -672,16 +856,16 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       </p>
                     )}
                     {extras.length > 0 && (
-                      <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2">
+                      <div className="space-y-2 border-t border-[#E5DEC9] pt-2.5">
                         {extras.map((extra, eIdx) => {
                           const emoji = getExtraEmoji(extra, menuEntries);
                           return (
                             <p
                               key={`${order.id}-done-ext-${eIdx}`}
-                              className="flex items-center gap-2 font-sans text-base lg:text-[17px] font-bold leading-snug tracking-tight text-[#1C1917]"
+                              className="flex items-center gap-2.5 font-sans text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#1C1917]"
                             >
                               {emoji && (
-                                <span aria-hidden="true" className="text-xl leading-none">
+                                <span aria-hidden="true" className="text-2xl leading-none">
                                   {emoji}
                                 </span>
                               )}
@@ -692,7 +876,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       </div>
                     )}
                     {showRecipes && order.recipeNote && (
-                      <p className="border-t border-[#E5DEC9] pt-2 text-xs sm:text-sm leading-snug text-[#6B645C]">
+                      <p className="border-t border-[#E5DEC9] pt-2.5 text-sm leading-snug text-[#6B645C]">
                         {order.recipeNote}
                       </p>
                     )}
@@ -703,7 +887,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                   <button
                     type="button"
                     onClick={() => onReopenOrder(order.id)}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-sm font-semibold text-[#1C1917] hover:bg-[#F3EFE6]"
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-base font-bold text-[#1C1917] hover:bg-[#F3EFE6]"
                   >
                     <RotateCcw className="h-4 w-4" />
                     <span>Requeue</span>
