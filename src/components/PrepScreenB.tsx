@@ -295,39 +295,66 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
   const prepAid = computePrepAid(queuedOrders, menuEntries);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
-      {/* Objective Prep Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DEC9] bg-white p-4">
-        <div>
-          <h1 className="font-display text-xl font-semibold text-[#1C1917]">
-            Screen B · Order Preparation
-          </h1>
-          <p className="mt-0.5 text-xs text-[#6B645C]">
-            {isPeerConnected ? (
-              <span className="font-medium text-[#2A6243]">
-                Linked to {peerName || 'Screen A'}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenPairing}
-                className="font-medium text-[#1E4068] underline underline-offset-2"
-              >
-                Pair with Screen A to receive live orders
-              </button>
-            )}
-            <span aria-hidden="true"> · </span>
-            <span>Oldest on left</span>
-          </p>
+    <div className="mx-auto w-full space-y-3">
+      {/* Compact Landscape Prep Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5DEC9] bg-white px-4 py-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <h1 className="font-display text-lg sm:text-xl font-semibold text-[#1C1917]">
+              Screen B · Order Preparation
+            </h1>
+            <p className="text-xs sm:text-sm text-[#6B645C]">
+              {isPeerConnected ? (
+                <span className="font-medium text-[#2A6243]">
+                  Linked to {peerName || 'Screen A'}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onOpenPairing}
+                  className="font-medium text-[#1E4068] underline underline-offset-2"
+                >
+                  Pair Screen A
+                </button>
+              )}
+              <span aria-hidden="true"> · </span>
+              <span>Oldest on left</span>
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F3EFE6] p-1">
+            <button
+              type="button"
+              onClick={() => setTab('queued')}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
+                tab === 'queued'
+                  ? 'bg-white text-[#1C1917] shadow-xs'
+                  : 'text-[#6B645C] hover:text-[#1C1917]'
+              }`}
+            >
+              In Queue ({queuedOrders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('ready')}
+              className={`min-h-[36px] rounded-lg px-3.5 py-1 text-xs sm:text-sm font-semibold tabular-nums transition-colors ${
+                tab === 'ready'
+                  ? 'bg-white text-[#1C1917] shadow-xs'
+                  : 'text-[#6B645C] hover:text-[#1C1917]'
+              }`}
+            >
+              Completed ({readyOrders.length})
+            </button>
+          </div>
+
           <button
             type="button"
             role="switch"
             aria-checked={showRecipes}
             onClick={() => setShowRecipes((prev) => !prev)}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               showRecipes
                 ? 'border-[#1E4068] bg-[#1E4068] text-white'
                 : 'border-[#E5DEC9] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
@@ -339,9 +366,9 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
           <button
             type="button"
             onClick={onScanOrderQR}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1C1917] hover:bg-[#F3EFE6]"
           >
-            <ScanLine className="h-3.5 w-3.5 text-[#1E4068]" />
+            <ScanLine className="h-4 w-4 text-[#1E4068]" />
             <span>Scan QR</span>
           </button>
 
@@ -360,83 +387,46 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
         </div>
       </div>
 
-      {/* Queue / Ready Switcher + Milk Color Key */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid w-full grid-cols-2 gap-1 rounded-xl bg-[#F3EFE6] p-1 sm:w-80">
-          <button
-            type="button"
-            onClick={() => setTab('queued')}
-            className={`min-h-[40px] rounded-lg px-4 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
-              tab === 'queued'
-                ? 'bg-white text-[#1C1917] shadow-xs'
-                : 'text-[#6B645C] hover:text-[#1C1917]'
-            }`}
-          >
-            In Queue ({queuedOrders.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('ready')}
-            className={`min-h-[40px] rounded-lg px-4 py-1.5 text-xs font-semibold tabular-nums transition-colors ${
-              tab === 'ready'
-                ? 'bg-white text-[#1C1917] shadow-xs'
-                : 'text-[#6B645C] hover:text-[#1C1917]'
-            }`}
-          >
-            Completed ({readyOrders.length})
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B645C]">
-          {MILK_LEGEND.map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className={`inline-block h-2.5 w-2.5 rounded-xs ${item.swatch}`}
-              />
-              <span>{item.label}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* Visual Aid: Milk Doses & Coffee Shots Centered Above Queue */}
       {tab === 'queued' && queuedOrders.length > 0 && (
         <section
           aria-label="Queue milk and coffee shot summary"
-          className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#E5DEC9] bg-white px-4 py-3"
+          className="flex flex-wrap items-center justify-center gap-3.5 rounded-2xl border border-[#E5DEC9] bg-white px-4 py-2.5"
         >
           <div className="flex flex-wrap items-center justify-center gap-2">
             {prepAid.milks.length > 0 ? (
               prepAid.milks.map((m) => (
                 <span
                   key={m.key}
-                  className={`inline-flex items-center rounded-lg border px-2.5 py-1 font-sans text-base font-bold tabular-nums leading-none ${m.style.bg} ${m.style.text} ${m.style.border}`}
+                  className={`inline-flex items-center rounded-lg border px-3 py-1.5 font-sans text-base sm:text-lg font-extrabold tabular-nums leading-none ${m.style.bg} ${m.style.text} ${m.style.border}`}
                 >
                   {m.count} {m.shortLabel}
                 </span>
               ))
             ) : (
-              <span className="text-sm font-medium text-[#6B645C]">No milk</span>
+              <span className="text-sm sm:text-base font-medium text-[#6B645C]">No milk</span>
             )}
           </div>
 
-          <span className="h-6 w-px bg-[#E5DEC9]" aria-hidden="true" />
+          <span className="h-7 w-px bg-[#E5DEC9]" aria-hidden="true" />
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             {prepAid.coffeeSizes.map((item) => (
               <div
                 key={item.key}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2.5 py-1 text-[#1C1917]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1 text-[#1C1917]"
                 title={`${item.count} ${item.name}`}
                 aria-label={`${item.count} ${item.name}`}
               >
-                <span className="font-sans text-base font-bold tabular-nums leading-none">
+                <span className="font-sans text-base sm:text-lg font-extrabold tabular-nums leading-none">
                   {item.count}
                 </span>
                 <span className="inline-flex items-center -space-x-0.5">
                   {Array.from({ length: item.cupCount }).map((_, idx) => (
-                    <CoffeeCupGraphic key={`${item.key}-cup-${idx}`} className="h-5 w-5" />
+                    <CoffeeCupGraphic
+                      key={`${item.key}-cup-${idx}`}
+                      className="h-5 w-5 sm:h-6 sm:w-6"
+                    />
                   ))}
                 </span>
               </div>
@@ -444,7 +434,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
 
             {prepAid.extraShots > 0 && (
               <span
-                className="inline-flex min-h-[34px] items-center rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2 py-1 font-sans text-sm font-bold tabular-nums text-[#6B645C]"
+                className="inline-flex min-h-[38px] items-center rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2.5 py-1 font-sans text-base font-extrabold tabular-nums text-[#6B645C]"
                 title={`${prepAid.extraShots} extra ${prepAid.extraShots === 1 ? 'shot' : 'shots'}`}
               >
                 +{prepAid.extraShots}
@@ -452,7 +442,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             )}
 
             <span
-              className="inline-flex min-h-[34px] items-center rounded-lg border border-[#1C1917]/20 bg-[#F3EFE6] px-2.5 py-1 font-sans text-base font-bold tabular-nums leading-none text-[#1C1917]"
+              className="inline-flex min-h-[38px] items-center rounded-lg border border-[#1C1917]/20 bg-[#F3EFE6] px-3 py-1 font-sans text-base sm:text-lg font-extrabold tabular-nums leading-none text-[#1C1917]"
               title={`${prepAid.totalShots} total coffee ${prepAid.totalShots === 1 ? 'shot' : 'shots'}`}
             >
               {prepAid.totalShots} {prepAid.totalShots === 1 ? 'shot' : 'shots'}
@@ -461,6 +451,19 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
         </section>
       )}
 
+      {/* Subtle Milk Color Reference Strip */}
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-[#6B645C]">
+        {MILK_LEGEND.map((item) => (
+          <span key={item.label} className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={`inline-block h-2.5 w-2.5 rounded-xs ${item.swatch}`}
+            />
+            <span>{item.label}</span>
+          </span>
+        ))}
+      </div>
+
       {/* Horizontal R -> L Vertical Card Queue */}
       {tab === 'queued' ? (
         queuedOrders.length === 0 ? (
@@ -468,14 +471,14 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             <p className="font-display text-lg font-semibold text-[#1C1917]">
               No orders in queue
             </p>
-            <p className="mt-1 text-xs text-[#6B645C]">
+            <p className="mt-1 text-sm text-[#6B645C]">
               Orders from Screen A enter from the right and advance left as you clear them.
             </p>
           </div>
         ) : (
           <div
             aria-label="Horizontal preparation queue, oldest on left"
-            className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-3"
+            className="flex snap-x snap-mandatory items-stretch gap-3.5 lg:gap-4 overflow-x-auto pb-2"
           >
             <AnimatePresence initial={false} mode="popLayout">
               {queuedOrders.map((order, idx) => {
@@ -493,27 +496,29 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -48 }}
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className={`flex w-[240px] sm:w-[260px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border bg-white ${
-                      idx === 0 ? 'border-[#1C1917] shadow-sm' : 'border-[#E5DEC9]'
+                    className={`flex w-[240px] sm:w-[252px] lg:w-[264px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-white ${
+                      idx === 0
+                        ? 'border-2 border-[#1C1917] shadow-md'
+                        : 'border border-[#E5DEC9]'
                     }`}
                   >
                     <div>
                       {/* Ticket Meta Header */}
-                      <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-xs text-[#6B645C]">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm text-[#6B645C]">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="font-mono font-semibold text-[#1C1917] tabular-nums shrink-0">
+                          <span className="font-mono font-bold text-[#1C1917] tabular-nums shrink-0">
                             #{String(order.orderNumber).padStart(2, '0')}
                           </span>
                           {order.customerName && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="truncate font-semibold text-[#1E4068]">
+                              <span className="truncate font-bold text-[#1E4068]">
                                 {order.customerName}
                               </span>
                             </>
                           )}
                         </div>
-                        <span className="font-mono tabular-nums shrink-0">
+                        <span className="font-mono text-xs font-medium tabular-nums shrink-0">
                           {formatTime(order.createdAt)}
                         </span>
                       </div>
@@ -521,17 +526,17 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       {/* Vertical Ticket Body: Size & Drink First (Bigger), Bold Milk, Emoji Modifiers */}
                       <div className="space-y-2.5 p-4">
                         <div className="space-y-0.5">
-                          <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                          <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
                             {sizeText}
                           </p>
-                          <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                          <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
                             {drinkText}
                           </p>
                         </div>
 
                         {milkText && (
                           <p
-                            className={`font-sans text-lg font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                            className={`font-sans text-lg lg:text-xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
                               milkText
                             )}`}
                           >
@@ -546,10 +551,10 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                               return (
                                 <p
                                   key={`${order.id}-ext-${eIdx}`}
-                                  className="flex items-center gap-2 font-sans text-base font-bold leading-snug tracking-tight text-[#1C1917]"
+                                  className="flex items-center gap-2 font-sans text-base lg:text-[17px] font-bold leading-snug tracking-tight text-[#1C1917]"
                                 >
                                   {emoji && (
-                                    <span aria-hidden="true" className="text-lg leading-none">
+                                    <span aria-hidden="true" className="text-xl leading-none">
                                       {emoji}
                                     </span>
                                   )}
@@ -561,7 +566,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         )}
 
                         {showRecipes && order.recipeNote && (
-                          <p className="border-t border-[#E5DEC9] pt-2 text-xs leading-snug text-[#6B645C]">
+                          <p className="border-t border-[#E5DEC9] pt-2 text-xs sm:text-sm leading-snug text-[#6B645C]">
                             {order.recipeNote}
                           </p>
                         )}
@@ -573,9 +578,9 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       <button
                         type="button"
                         onClick={() => onMarkReady(order.id)}
-                        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A6243] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#225036]"
+                        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A6243] px-4 py-2.5 text-base font-bold text-white transition-colors hover:bg-[#225036]"
                       >
-                        <Check className="h-4 w-4" />
+                        <Check className="h-5 w-5" />
                         <span>Mark Ready</span>
                       </button>
                     </div>
@@ -590,12 +595,12 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
           <p className="font-display text-lg font-semibold text-[#1C1917]">
             No completed orders yet
           </p>
-          <p className="mt-1 text-xs text-[#6B645C]">
+          <p className="mt-1 text-sm text-[#6B645C]">
             Orders marked ready move here for quick recall.
           </p>
         </div>
       ) : (
-        <div className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-3">
+        <div className="flex snap-x snap-mandatory items-stretch gap-3.5 lg:gap-4 overflow-x-auto pb-2">
           {readyOrders.map((order) => {
             const parts = resolveOrderParts(order, menuEntries);
             const sizeText = parts.sizes.join(' ') || 'Standard';
@@ -606,40 +611,40 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             return (
               <article
                 key={order.id}
-                className="flex w-[240px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#E5DEC9] bg-white opacity-90"
+                className="flex w-[240px] sm:w-[252px] lg:w-[264px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl border border-[#E5DEC9] bg-white opacity-90"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-xs text-[#6B645C]">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-sm text-[#6B645C]">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="font-mono font-semibold text-[#1C1917] tabular-nums shrink-0">
+                      <span className="font-mono font-bold text-[#1C1917] tabular-nums shrink-0">
                         #{String(order.orderNumber).padStart(2, '0')}
                       </span>
                       {order.customerName && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="truncate font-semibold text-[#1E4068]">
+                          <span className="truncate font-bold text-[#1E4068]">
                             {order.customerName}
                           </span>
                         </>
                       )}
                     </div>
-                    <span className="font-mono tabular-nums shrink-0">
+                    <span className="font-mono text-xs font-medium tabular-nums shrink-0">
                       {formatTime(order.updatedAt)}
                     </span>
                   </div>
 
                   <div className="space-y-2.5 p-4">
                     <div className="space-y-0.5">
-                      <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                      <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
                         {sizeText}
                       </p>
-                      <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                      <p className="font-sans text-2xl lg:text-[26px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
                         {drinkText}
                       </p>
                     </div>
                     {milkText && (
                       <p
-                        className={`font-sans text-lg font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                        className={`font-sans text-lg lg:text-xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
                           milkText
                         )}`}
                       >
@@ -653,10 +658,10 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           return (
                             <p
                               key={`${order.id}-done-ext-${eIdx}`}
-                              className="flex items-center gap-2 font-sans text-base font-bold leading-snug tracking-tight text-[#1C1917]"
+                              className="flex items-center gap-2 font-sans text-base lg:text-[17px] font-bold leading-snug tracking-tight text-[#1C1917]"
                             >
                               {emoji && (
-                                <span aria-hidden="true" className="text-lg leading-none">
+                                <span aria-hidden="true" className="text-xl leading-none">
                                   {emoji}
                                 </span>
                               )}
@@ -667,7 +672,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       </div>
                     )}
                     {showRecipes && order.recipeNote && (
-                      <p className="border-t border-[#E5DEC9] pt-2 text-xs leading-snug text-[#6B645C]">
+                      <p className="border-t border-[#E5DEC9] pt-2 text-xs sm:text-sm leading-snug text-[#6B645C]">
                         {order.recipeNote}
                       </p>
                     )}
@@ -678,16 +683,16 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                   <button
                     type="button"
                     onClick={() => onReopenOrder(order.id)}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#F3EFE6]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-sm font-semibold text-[#1C1917] hover:bg-[#F3EFE6]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-4 w-4" />
                     <span>Requeue</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteOrder(order.id)}
                     aria-label="Delete completed order"
-                    className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl text-[#9C948A] hover:bg-[#FDF3F1] hover:text-[#8C3322]"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#9C948A] hover:bg-[#FDF3F1] hover:text-[#8C3322]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

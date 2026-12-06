@@ -317,10 +317,10 @@ export default function App() {
   const queuedCount = orders.filter((o) => o.prepStatus === 'queued').length;
 
   return (
-    <div className="min-h-dvh bg-[#FBF9F5] text-[#1C1917] pb-20 md:pb-10">
+    <div className="min-h-dvh bg-[#FBF9F5] text-[#1C1917] pb-20 md:pb-5">
       {/* Three-Zone Minimal Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#E5DEC9] bg-[#FBF9F5]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
+        <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-6 px-3 sm:px-5 lg:px-6">
           <a
             href="#top"
             onClick={(e) => {
@@ -334,7 +334,7 @@ export default function App() {
 
           <nav
             aria-label="Screen selector"
-            className="hidden items-center gap-6 text-sm font-medium md:flex"
+            className="hidden items-center gap-6 text-sm sm:text-[15px] font-medium md:flex"
           >
             <button
               type="button"
@@ -436,7 +436,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main id="top" className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6">
+      <main id="top" className="mx-auto max-w-[1440px] px-3 pt-2.5 sm:px-5 sm:pt-3.5 lg:px-6">
         {role === 'order' && (
           <OrderScreenA
             menuEntries={menuEntries}
@@ -479,7 +479,7 @@ export default function App() {
         )}
 
         {/* Quiet Offline & Install Footer */}
-        <footer className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-between gap-3 border-t border-[#E5DEC9] pt-4 text-xs text-[#6B645C]">
+        <footer className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-3 border-t border-[#E5DEC9] pt-3 text-xs text-[#6B645C]">
           <span>
             {isOnline
               ? 'Offline cache ready · Closed Wi-Fi supported'
