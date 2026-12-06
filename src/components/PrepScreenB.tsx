@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Bell, BellOff, Check, RotateCcw, ScanLine, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { decodeOrderShorthand } from '../lib/menuParser';
+import { decodeOrderShorthand, getDefaultEmojiForName } from '../lib/menuParser';
 import { MenuEntry, OrderParts, OrderTicket } from '../types/order';
 
 interface PrepScreenBProps {
@@ -67,6 +67,15 @@ function getMilkTextColor(milkName: string): string {
   if (m.includes('lactose') || m === 'lf') return 'text-[#0284C7]';
   if (m.includes('full') || m === 'fc' || m === 'f') return 'text-[#1E3A8A]';
   return 'text-[#1C1917]';
+}
+
+function getExtraEmoji(label: string, menuEntries: MenuEntry[]): string {
+  const lower = label.trim().toLowerCase();
+  const matched = menuEntries.find((m) => m.name.trim().toLowerCase() === lower);
+  if (matched && matched.emoji !== undefined) {
+    return matched.emoji.trim();
+  }
+  return getDefaultEmojiForName(label);
 }
 
 const CoffeeCupGraphic: React.FC<{ className?: string }> = ({
@@ -284,9 +293,6 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
     .sort((a, b) => b.updatedAt - a.updatedAt);
 
   const prepAid = computePrepAid(queuedOrders, menuEntries);
-
-  const cardLineClass =
-    'font-sans text-lg font-bold leading-snug tracking-tight';
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4">
@@ -512,28 +518,45 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         </span>
                       </div>
 
-                      {/* Vertical Ticket Body: Uniform Font & Size */}
+                      {/* Vertical Ticket Body: Size & Drink First (Bigger), Bold Milk, Emoji Modifiers */}
                       <div className="space-y-2.5 p-4">
-                        <p className={`${cardLineClass} text-[#1C1917]`}>{sizeText}</p>
+                        <div className="space-y-0.5">
+                          <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                            {sizeText}
+                          </p>
+                          <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                            {drinkText}
+                          </p>
+                        </div>
 
                         {milkText && (
-                          <p className={`${cardLineClass} ${getMilkTextColor(milkText)}`}>
+                          <p
+                            className={`font-sans text-lg font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                              milkText
+                            )}`}
+                          >
                             {milkText}
                           </p>
                         )}
 
-                        <p className={`${cardLineClass} text-[#1C1917]`}>{drinkText}</p>
-
                         {extras.length > 0 && (
-                          <div className="space-y-1 border-t border-[#E5DEC9] pt-2">
-                            {extras.map((extra, eIdx) => (
-                              <p
-                                key={`${order.id}-ext-${eIdx}`}
-                                className={`${cardLineClass} text-[#1C1917]`}
-                              >
-                                {extra}
-                              </p>
-                            ))}
+                          <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2">
+                            {extras.map((extra, eIdx) => {
+                              const emoji = getExtraEmoji(extra, menuEntries);
+                              return (
+                                <p
+                                  key={`${order.id}-ext-${eIdx}`}
+                                  className="flex items-center gap-2 font-sans text-base font-bold leading-snug tracking-tight text-[#1C1917]"
+                                >
+                                  {emoji && (
+                                    <span aria-hidden="true" className="text-lg leading-none">
+                                      {emoji}
+                                    </span>
+                                  )}
+                                  <span>{extra}</span>
+                                </p>
+                              );
+                            })}
                           </div>
                         )}
 
@@ -606,23 +629,41 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                   </div>
 
                   <div className="space-y-2.5 p-4">
-                    <p className={`${cardLineClass} text-[#1C1917]`}>{sizeText}</p>
+                    <div className="space-y-0.5">
+                      <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                        {sizeText}
+                      </p>
+                      <p className="font-sans text-2xl font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                        {drinkText}
+                      </p>
+                    </div>
                     {milkText && (
-                      <p className={`${cardLineClass} ${getMilkTextColor(milkText)}`}>
+                      <p
+                        className={`font-sans text-lg font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                          milkText
+                        )}`}
+                      >
                         {milkText}
                       </p>
                     )}
-                    <p className={`${cardLineClass} text-[#1C1917]`}>{drinkText}</p>
                     {extras.length > 0 && (
-                      <div className="space-y-1 border-t border-[#E5DEC9] pt-2">
-                        {extras.map((extra, eIdx) => (
-                          <p
-                            key={`${order.id}-done-ext-${eIdx}`}
-                            className={`${cardLineClass} text-[#1C1917]`}
-                          >
-                            {extra}
-                          </p>
-                        ))}
+                      <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2">
+                        {extras.map((extra, eIdx) => {
+                          const emoji = getExtraEmoji(extra, menuEntries);
+                          return (
+                            <p
+                              key={`${order.id}-done-ext-${eIdx}`}
+                              className="flex items-center gap-2 font-sans text-base font-bold leading-snug tracking-tight text-[#1C1917]"
+                            >
+                              {emoji && (
+                                <span aria-hidden="true" className="text-lg leading-none">
+                                  {emoji}
+                                </span>
+                              )}
+                              <span>{extra}</span>
+                            </p>
+                          );
+                        })}
                       </div>
                     )}
                     {showRecipes && order.recipeNote && (

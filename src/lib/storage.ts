@@ -1,4 +1,4 @@
-import { DEFAULT_MENU_ENTRIES } from './menuParser';
+import { DEFAULT_MENU_ENTRIES, getDefaultEmojiForName } from './menuParser';
 import { DeviceProfile, MenuEntry, OrderTicket } from '../types/order';
 
 const DB_NAME = 'paperdrop-orders-db';
@@ -136,7 +136,121 @@ export async function getMenuEntries(): Promise<MenuEntry[]> {
         await replaceMenuEntries(DEFAULT_MENU_ENTRIES);
         return DEFAULT_MENU_ENTRIES;
       }
-      return list.sort((a, b) => a.createdAt - b.createdAt);
+
+      let current = list;
+      let changed = false;
+
+      const hasSyrup = current.some((m) => m.category === 'syrup');
+      if (!hasSyrup) {
+        const migrated = current.map((m) =>
+          m.id === 'mod-v' || m.name.trim().toLowerCase() === 'vanilla'
+            ? { ...m, category: 'syrup' as const }
+            : m
+        );
+        if (!migrated.some((m) => m.name.trim().toLowerCase() === 'vanilla')) {
+          migrated.push({
+            id: 'syrup-v',
+            code: 'v',
+            name: 'Vanilla',
+            category: 'syrup',
+            createdAt: 15,
+          });
+        }
+        if (!migrated.some((m) => m.name.trim().toLowerCase() === 'caramel')) {
+          migrated.push({
+            id: 'syrup-car',
+            code: 'car',
+            name: 'Caramel',
+            category: 'syrup',
+            createdAt: 18,
+          });
+        }
+        if (!migrated.some((m) => m.name.trim().toLowerCase() === 'hazelnut')) {
+          migrated.push({
+            id: 'syrup-haz',
+            code: 'haz',
+            name: 'Hazelnut',
+            category: 'syrup',
+            createdAt: 19,
+          });
+        }
+        current = migrated;
+        changed = true;
+      }
+
+      const honeySeeded = await new Promise<boolean>((resolve) => {
+        try {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get('honey_syrup_v1');
+          req.onsuccess = () => resolve(Boolean(req.result?.value));
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+
+      if (!honeySeeded) {
+        if (!current.some((m) => m.name.trim().toLowerCase() === 'honey')) {
+          current = [
+            ...current,
+            {
+              id: 'syrup-hon',
+              code: 'hon',
+              name: 'Honey',
+              category: 'syrup',
+              createdAt: 20,
+            },
+          ];
+          changed = true;
+        }
+        try {
+          await new Promise<void>((resolve) => {
+            const tx = db.transaction(META_STORE, 'readwrite');
+            tx.objectStore(META_STORE).put({ key: 'honey_syrup_v1', value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore meta write error
+        }
+      }
+
+      const emojisSeeded = await new Promise<boolean>((resolve) => {
+        try {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get('emoji_defaults_v1');
+          req.onsuccess = () => resolve(Boolean(req.result?.value));
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+
+      if (!emojisSeeded) {
+        current = current.map((m) => {
+          if ((m.category === 'syrup' || m.category === 'modifier') && m.emoji === undefined) {
+            changed = true;
+            return { ...m, emoji: getDefaultEmojiForName(m.name) };
+          }
+          return m;
+        });
+        try {
+          await new Promise<void>((resolve) => {
+            const tx = db.transaction(META_STORE, 'readwrite');
+            tx.objectStore(META_STORE).put({ key: 'emoji_defaults_v1', value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore meta write error
+        }
+      }
+
+      if (changed) {
+        await replaceMenuEntries(current);
+      }
+
+      return current.sort((a, b) => a.createdAt - b.createdAt);
     }
     await replaceMenuEntries(DEFAULT_MENU_ENTRIES);
     return DEFAULT_MENU_ENTRIES;

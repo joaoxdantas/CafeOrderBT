@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Pencil, Plus, RefreshCw, Send, Trash2, X } from 'lucide-react';
-import { ALLOWED_KEYBOARD_CHARS } from '../lib/menuParser';
 import { generateId } from '../lib/storage';
 import { MenuCategory, MenuEntry } from '../types/order';
 
@@ -14,6 +13,12 @@ interface MenuDatabaseViewProps {
   onResetDefaults: () => void;
   onSyncMenuToPeer: () => void;
 }
+
+const PRESET_EMOJIS = [
+  '⚡', '🧊', '🔥', '🌡️', '🌙', '💧', '📉',
+  '🍯', '🌼', '🍮', '🌰', '🍫', '🍓', '🍋',
+  '🌿', '🫧', '🥄', '🔹', '⭐', '❤️', '☕', '➕',
+];
 
 export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
   entries,
@@ -29,6 +34,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
   const [code, setCode] = useState(prefillCode);
   const [name, setName] = useState('');
   const [category, setCategory] = useState<MenuCategory>('drink');
+  const [emoji, setEmoji] = useState('');
   const [noMilk, setNoMilk] = useState(false);
   const [defaultMilk, setDefaultMilk] = useState('Full Cream');
   const [recipe, setRecipe] = useState('');
@@ -64,6 +70,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
     setCode('');
     setName('');
     setCategory('drink');
+    setEmoji('');
     setNoMilk(false);
     setDefaultMilk('Full Cream');
     setRecipe('');
@@ -76,6 +83,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
     setCode(item.code);
     setName(item.name);
     setCategory(item.category);
+    setEmoji(item.emoji ?? '');
     const hasDefaultMilk = Boolean(item.defaultMilk && item.defaultMilk.trim().length > 0);
     setNoMilk(!hasDefaultMilk);
     setDefaultMilk(item.defaultMilk ?? '');
@@ -91,15 +99,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
     const cleanName = name.trim();
 
     if (!cleanCode || !cleanName) {
-      setError('Both shorthand code and recipe name are required.');
-      return;
-    }
-
-    const invalidChars = [...cleanCode].filter((ch) => !ALLOWED_KEYBOARD_CHARS.has(ch));
-    if (invalidChars.length > 0) {
-      setError(
-        `Code uses letters not on Screen A keyboard: ${[...new Set(invalidChars)].join(' ').toUpperCase()}`
-      );
+      setError('Both code and display name are required.');
       return;
     }
 
@@ -125,6 +125,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
       code: cleanCode,
       name: cleanName,
       category,
+      emoji: emoji.trim(),
       defaultMilk: category === 'drink' ? (noMilk ? '' : defaultMilk.trim()) : undefined,
       recipe: category === 'drink' ? recipe.trim() : undefined,
       createdAt: existingEditing?.createdAt ?? Date.now(),
@@ -138,6 +139,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
     { category: 'drink', title: 'Drinks & Recipes' },
     { category: 'milk', title: 'Milks' },
     { category: 'size', title: 'Sizes' },
+    { category: 'syrup', title: 'Syrups' },
     { category: 'modifier', title: 'Modifiers' },
   ];
 
@@ -309,6 +311,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
               <option value="drink">Drink / Recipe</option>
               <option value="milk">Milk</option>
               <option value="size">Size</option>
+              <option value="syrup">Syrup</option>
               <option value="modifier">Modifier</option>
             </select>
           </div>
@@ -367,9 +370,58 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
           </div>
         )}
 
+        {/* Emoji Visual Aid Picker */}
+        <div className="space-y-2 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="menu-emoji" className="text-xs font-medium text-[#6B645C]">
+              Visual Aid Emoji (optional)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="menu-emoji"
+                type="text"
+                maxLength={8}
+                value={emoji}
+                onChange={(e) => setEmoji(e.target.value)}
+                placeholder="None"
+                className="min-h-[36px] w-20 rounded-lg border border-[#E5DEC9] bg-white px-2 text-center text-base text-[#1C1917] placeholder:text-xs placeholder:text-[#9C948A] focus:border-[#1E4068] focus:outline-none"
+              />
+              {emoji && (
+                <button
+                  type="button"
+                  onClick={() => setEmoji('')}
+                  className="inline-flex min-h-[36px] items-center rounded-lg border border-[#E5DEC9] bg-white px-2.5 text-xs font-medium text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {PRESET_EMOJIS.map((em) => {
+              const selected = emoji === em;
+              return (
+                <button
+                  key={em}
+                  type="button"
+                  onClick={() => setEmoji((prev) => (prev === em ? '' : em))}
+                  aria-label={`Select emoji ${em}`}
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border text-base transition-colors ${
+                    selected
+                      ? 'border-[#1E4068] bg-[#1E4068]/10 ring-1 ring-[#1E4068]'
+                      : 'border-[#E5DEC9] bg-white hover:bg-[#F3EFE6]'
+                  }`}
+                >
+                  {em}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-[#6B645C]">
-            Keyboard alphabet: S M L D C A F G O R V H T N K E W P I B
+            Changes saved here automatically update the button columns on Screen A.
           </p>
           <div className="flex items-center gap-2">
             {editingId && (
@@ -425,6 +477,11 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                           <span className="font-mono text-xs font-semibold uppercase text-[#1E4068]">
                             {item.code}
                           </span>
+                          {item.emoji && (
+                            <span aria-hidden="true" className="text-sm leading-none">
+                              {item.emoji}
+                            </span>
+                          )}
                           <span className="truncate text-sm font-medium text-[#1C1917]">
                             {item.name}
                           </span>

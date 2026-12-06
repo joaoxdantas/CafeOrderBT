@@ -31,6 +31,7 @@ import { usePeerLink } from './lib/webrtc';
 import {
   DeviceProfile,
   MenuEntry,
+  OrderParts,
   OrderPrepStatus,
   OrderTicket,
   ScreenRole,
@@ -209,8 +210,23 @@ export default function App() {
   }, [orders]);
 
   const handleSendOrder = useCallback(
-    (rawCode: string, customerName?: string) => {
-      const decoded = decodeOrderShorthand(rawCode, menuEntries);
+    (
+      rawCode: string,
+      customerName?: string,
+      structuredOrder?: {
+        decodedTitle: string;
+        recipeNote: string;
+        parts: OrderParts;
+      }
+    ) => {
+      const decoded = structuredOrder
+        ? {
+            decodedTitle: structuredOrder.decodedTitle,
+            recipeNote: structuredOrder.recipeNote,
+            parts: structuredOrder.parts,
+            unknownTokens: [] as string[],
+          }
+        : decodeOrderShorthand(rawCode, menuEntries);
       const now = Date.now();
       const isConnected = peer.status === 'connected';
 
@@ -304,7 +320,7 @@ export default function App() {
     <div className="min-h-dvh bg-[#FBF9F5] text-[#1C1917] pb-20 md:pb-10">
       {/* Three-Zone Minimal Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#E5DEC9] bg-[#FBF9F5]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-8 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-8 px-4 sm:px-6">
           <a
             href="#top"
             onClick={(e) => {
@@ -420,7 +436,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main id="top" className="mx-auto max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6">
+      <main id="top" className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-6">
         {role === 'order' && (
           <OrderScreenA
             menuEntries={menuEntries}
@@ -428,10 +444,6 @@ export default function App() {
             isPeerConnected={isPeerConnected}
             peerName={peer.peerName}
             onSendOrder={handleSendOrder}
-            onOpenMenuWithCode={(code) => {
-              setPrefillMenuCode(code);
-              handleSelectRole('menu');
-            }}
             onShareOrderQR={(order) => setOrderQRState({ mode: 'share', order })}
             onOpenPairing={() => setIsPairingOpen(true)}
           />

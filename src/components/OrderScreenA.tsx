@@ -1,18 +1,48 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCheck, Plus, QrCode, RotateCcw, UserPlus, X } from 'lucide-react';
-import { ALLOWED_KEYBOARD_CHARS, decodeOrderShorthand } from '../lib/menuParser';
-import { MenuEntry, OrderTicket } from '../types/order';
-import { OrderKeyboard } from './OrderKeyboard';
+import React, { useMemo, useRef, useState } from 'react';
+import { CheckCheck, QrCode, RotateCcw, Send, X } from 'lucide-react';
+import { MenuEntry, OrderParts, OrderTicket } from '../types/order';
 
 interface OrderScreenAProps {
   menuEntries: MenuEntry[];
   recentOrders: OrderTicket[];
   isPeerConnected: boolean;
   peerName: string;
-  onSendOrder: (rawCode: string, customerName?: string) => void;
-  onOpenMenuWithCode: (code: string) => void;
+  onSendOrder: (
+    rawCode: string,
+    customerName?: string,
+    structuredOrder?: {
+      decodedTitle: string;
+      recipeNote: string;
+      parts: OrderParts;
+    }
+  ) => void;
   onShareOrderQR: (order: OrderTicket) => void;
   onOpenPairing: () => void;
+}
+
+const SUGAR_OPTIONS = [
+  { key: '1/2', shortLabel: '1/2', orderLabel: '1/2 Sugar' },
+  { key: '1', shortLabel: '1', orderLabel: '1 Sugar' },
+  { key: '2', shortLabel: '2', orderLabel: '2 Sugars' },
+  { key: '3', shortLabel: '3', orderLabel: '3 Sugars' },
+];
+
+const SWEETENER_OPTIONS = [
+  { key: '1/2=', shortLabel: '1/2', orderLabel: '1/2 Equal' },
+  { key: '1=', shortLabel: '1', orderLabel: '1 Equal' },
+  { key: '2=', shortLabel: '2', orderLabel: '2 Equals' },
+  { key: '3=', shortLabel: '3', orderLabel: '3 Equals' },
+];
+
+function getMilkSwatchColor(milkName: string): string | null {
+  const m = milkName.trim().toLowerCase();
+  if (m.includes('almond')) return 'bg-[#C93B32]';
+  if (m.includes('soy')) return 'bg-[#FACC15]';
+  if (m.includes('oat')) return 'bg-[#78716C]';
+  if (m.includes('skim') || m === 'sk' || m === 'n') return 'bg-[#228B4E]';
+  if (m.includes('lactose') || m === 'lf') return 'bg-[#7DD3FC]';
+  if (m.includes('full') || m === 'fc' || m === 'f') return 'bg-[#1E3A8A]';
+  return null;
 }
 
 export const OrderScreenA: React.FC<OrderScreenAProps> = ({
@@ -21,113 +51,190 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   isPeerConnected,
   peerName,
   onSendOrder,
-  onOpenMenuWithCode,
   onShareOrderQR,
   onOpenPairing,
 }) => {
-  const [rawCode, setRawCode] = useState('');
-  const [showNameInput, setShowNameInput] = useState(false);
+  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  const [milkState, setMilkState] = useState<{ mode: 'auto' | 'custom' | 'none'; name: string }>({
+    mode: 'auto',
+    name: '',
+  });
+  const [selectedDrinkId, setSelectedDrinkId] = useState<string | null>(null);
+  const [selectedSugarKey, setSelectedSugarKey] = useState<string | null>(null);
+  const [selectedSweetenerKey, setSelectedSweetenerKey] = useState<string | null>(null);
+  const [selectedSyrupIds, setSelectedSyrupIds] = useState<string[]>([]);
+  const [selectedModifierIds, setSelectedModifierIds] = useState<string[]>([]);
+
   const [customerName, setCustomerName] = useState('');
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  const decoded = useMemo(
-    () => decodeOrderShorthand(rawCode, menuEntries),
-    [rawCode, menuEntries]
+  const sizeEntries = useMemo(
+    () => menuEntries.filter((e) => e.category === 'size'),
+    [menuEntries]
+  );
+  const milkEntries = useMemo(
+    () => menuEntries.filter((e) => e.category === 'milk'),
+    [menuEntries]
+  );
+  const drinkEntries = useMemo(
+    () => menuEntries.filter((e) => e.category === 'drink'),
+    [menuEntries]
+  );
+  const syrupEntries = useMemo(
+    () => menuEntries.filter((e) => e.category === 'syrup'),
+    [menuEntries]
+  );
+  const modifierEntries = useMemo(
+    () => menuEntries.filter((e) => e.category === 'modifier'),
+    [menuEntries]
   );
 
-  const canSend = rawCode.trim().length > 0;
+  const selectedSize = sizeEntries.find((e) => e.id === selectedSizeId) ?? null;
+  const selectedDrink = drinkEntries.find((e) => e.id === selectedDrinkId) ?? null;
+  const selectedSugar = SUGAR_OPTIONS.find((s) => s.key === selectedSugarKey) ?? null;
+  const selectedSweetener =
+    SWEETENER_OPTIONS.find((s) => s.key === selectedSweetenerKey) ?? null;
+  const selectedSyrups = syrupEntries.filter((e) => selectedSyrupIds.includes(e.id));
+  const selectedModifiers = modifierEntries.filter((e) => selectedModifierIds.includes(e.id));
 
-  const handleKey = (val: string) => {
-    setRawCode((prev) => {
-      if (val === ' ' && (prev.length === 0 || prev.endsWith(' '))) {
-        return prev;
-      }
-      return prev + val;
-    });
-  };
+  const effectiveMilkName = useMemo(() => {
+    if (milkState.mode === 'custom') return milkState.name;
+    if (milkState.mode === 'none') return '';
+    return selectedDrink?.defaultMilk?.trim() || '';
+  }, [milkState, selectedDrink]);
 
-  const handleBackspace = () => {
-    setRawCode((prev) => {
-      if (prev.endsWith('1/2')) {
-        return prev.slice(0, -3);
-      }
-      return prev.slice(0, -1);
-    });
+  const effectiveMilkEntry = useMemo(
+    () =>
+      effectiveMilkName
+        ? milkEntries.find(
+            (m) => m.name.trim().toLowerCase() === effectiveMilkName.trim().toLowerCase()
+          ) ?? null
+        : null,
+    [effectiveMilkName, milkEntries]
+  );
+
+  const builtOrder = useMemo(() => {
+    const sizes = selectedSize ? [selectedSize.name] : [];
+    const milks = effectiveMilkName ? [effectiveMilkName] : [];
+    const drinks = selectedDrink ? [selectedDrink.name] : [];
+    const modifiers = [
+      ...selectedSyrups.map((s) => s.name),
+      ...selectedModifiers.map((m) => m.name),
+    ];
+    const sweeteners = [
+      ...(selectedSugar ? [selectedSugar.orderLabel] : []),
+      ...(selectedSweetener ? [selectedSweetener.orderLabel] : []),
+    ];
+
+    const parts: OrderParts = { sizes, milks, drinks, modifiers, sweeteners };
+    const decodedTitle = [...sizes, ...milks, ...drinks, ...modifiers, ...sweeteners].join(' ');
+    const recipeNote = selectedDrink?.recipe?.trim() || '';
+    const rawCode = [
+      selectedSize?.code,
+      effectiveMilkEntry?.code,
+      selectedDrink?.code,
+      ...selectedSyrups.map((s) => s.code),
+      ...selectedModifiers.map((m) => m.code),
+      selectedSugar?.key,
+      selectedSweetener?.key,
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    return {
+      rawCode: rawCode || decodedTitle,
+      decodedTitle,
+      recipeNote,
+      parts,
+    };
+  }, [
+    effectiveMilkEntry,
+    effectiveMilkName,
+    selectedDrink,
+    selectedModifiers,
+    selectedSize,
+    selectedSugar,
+    selectedSweetener,
+    selectedSyrups,
+  ]);
+
+  const hasAnySelection =
+    Boolean(selectedSizeId) ||
+    milkState.mode === 'custom' ||
+    Boolean(selectedDrinkId) ||
+    Boolean(selectedSugarKey) ||
+    Boolean(selectedSweetenerKey) ||
+    selectedSyrupIds.length > 0 ||
+    selectedModifierIds.length > 0;
+
+  const canSend = builtOrder.decodedTitle.trim().length > 0;
+
+  const resetBuilder = () => {
+    setSelectedSizeId(null);
+    setMilkState({ mode: 'auto', name: '' });
+    setSelectedDrinkId(null);
+    setSelectedSugarKey(null);
+    setSelectedSweetenerKey(null);
+    setSelectedSyrupIds([]);
+    setSelectedModifierIds([]);
+    setCustomerName('');
   };
 
   const handleSend = () => {
     if (!canSend) return;
     const trimmedName = customerName.trim();
-    onSendOrder(rawCode.trim(), trimmedName || undefined);
-    setRawCode('');
-    setCustomerName('');
-    setShowNameInput(false);
+    onSendOrder(builtOrder.rawCode, trimmedName || undefined, {
+      decodedTitle: builtOrder.decodedTitle,
+      recipeNote: builtOrder.recipeNote,
+      parts: builtOrder.parts,
+    });
+    resetBuilder();
   };
 
-  const handleOpenName = () => {
-    setShowNameInput(true);
-    window.setTimeout(() => nameInputRef.current?.focus(), 40);
+  const handleSelectMilk = (milkName: string) => {
+    const isSameAsActive =
+      effectiveMilkName.trim().toLowerCase() === milkName.trim().toLowerCase();
+    if (isSameAsActive) {
+      setMilkState({ mode: 'none', name: '' });
+    } else {
+      setMilkState({ mode: 'custom', name: milkName });
+    }
   };
 
-  const handleClearName = () => {
-    setCustomerName('');
-    setShowNameInput(false);
+  const handleToggleNoMilk = () => {
+    if (milkState.mode === 'none') {
+      setMilkState({ mode: 'auto', name: '' });
+    } else {
+      setMilkState({ mode: 'none', name: '' });
+    }
   };
 
-  // Support physical keyboard input constrained to the exact Screen A alphabet
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT')
-      ) {
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-      if (e.key === 'Backspace') {
-        e.preventDefault();
-        handleBackspace();
-        return;
-      }
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (rawCode.trim().length > 0) {
-          const trimmedName = customerName.trim();
-          onSendOrder(rawCode.trim(), trimmedName || undefined);
-          setRawCode('');
-          setCustomerName('');
-          setShowNameInput(false);
-        }
-        return;
-      }
-      if (e.key === 'Escape') {
-        setRawCode('');
-        return;
-      }
-
-      const lower = e.key.toLowerCase();
-      if (ALLOWED_KEYBOARD_CHARS.has(lower)) {
-        e.preventDefault();
-        handleKey(lower);
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [rawCode, customerName, onSendOrder]);
+  const toggleMultiId = (
+    id: string,
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setter((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
 
   const latestSent = recentOrders.slice(0, 3);
 
+  const columnCardClass =
+    'flex flex-col rounded-2xl border border-[#E5DEC9] bg-white p-2.5';
+  const columnTitleClass =
+    'mb-2 border-b border-[#E5DEC9] pb-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-[#6B645C]';
+  const optionBtnBase =
+    'flex min-h-[44px] w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-semibold leading-tight transition-colors select-none';
+  const optionBtnInactive =
+    'border-[#E5DEC9] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE6]';
+  const optionBtnActive =
+    'border-[#1E4068] bg-[#1E4068] text-white shadow-xs';
+
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       {/* Objective Order Readout Card */}
       <section
         aria-label="Current order readout"
-        className="rounded-2xl border border-[#E5DEC9] bg-white p-4 sm:p-6"
+        className="rounded-2xl border border-[#E5DEC9] bg-white p-4 sm:p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-xs text-[#6B645C]">
@@ -148,10 +255,10 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
             )}
           </div>
 
-          {rawCode.length > 0 && (
+          {(hasAnySelection || customerName.trim().length > 0) && (
             <button
               type="button"
-              onClick={() => setRawCode('')}
+              onClick={resetBuilder}
               className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -160,64 +267,44 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
           )}
         </div>
 
-        {/* Centered Prominent Optional Customer Name Control */}
-        <div className="mt-4 flex justify-center">
-          {!showNameInput ? (
-            <button
-              type="button"
-              onClick={handleOpenName}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#1E4068]/40 bg-[#F3EFE6] px-5 py-2 text-sm font-semibold text-[#1E4068] transition-colors hover:bg-[#1E4068] hover:text-white"
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>Add Name (Optional)</span>
-            </button>
-          ) : (
-            <div className="flex w-full max-w-sm items-center gap-2">
-              <input
-                ref={nameInputRef}
-                type="text"
-                maxLength={32}
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (canSend) handleSend();
-                    else nameInputRef.current?.blur();
-                  } else if (e.key === 'Escape') {
-                    handleClearName();
-                  }
-                }}
-                placeholder="Customer name (optional)"
-                className="min-h-[44px] flex-1 rounded-xl border border-[#1E4068] bg-white px-3.5 text-center text-sm font-medium text-[#1C1917] placeholder:text-[#9C948A] focus:outline-none"
-              />
+        {/* Centered Ready-to-Type Optional Customer Name Input */}
+        <div className="mt-3 flex justify-center">
+          <div className="flex w-full max-w-sm items-center gap-2">
+            <input
+              ref={nameInputRef}
+              type="text"
+              maxLength={32}
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (canSend) handleSend();
+                  else nameInputRef.current?.blur();
+                } else if (e.key === 'Escape') {
+                  setCustomerName('');
+                }
+              }}
+              aria-label="Customer name (optional)"
+              placeholder="Customer name (optional)"
+              className="min-h-[44px] flex-1 rounded-xl border border-[#1E4068]/35 bg-[#FBF9F5] px-3.5 text-center text-sm font-medium text-[#1C1917] placeholder:text-[#9C948A] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+            />
+            {customerName.length > 0 && (
               <button
                 type="button"
-                onClick={handleClearName}
-                aria-label="Remove customer name"
+                onClick={() => setCustomerName('')}
+                aria-label="Clear customer name"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
               >
                 <X className="h-4 w-4" />
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        {/* Raw Keystroke Line */}
-        <div className="mt-3 flex min-h-[44px] items-center rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3.5 py-2 font-mono text-base tracking-wide text-[#1C1917]">
-          {rawCode ? (
-            <span>{rawCode}</span>
-          ) : (
-            <span className="text-sm text-[#9C948A]">
-              Tap code e.g. slb or sac+1
-            </span>
-          )}
-          <span className="ml-0.5 inline-block h-5 w-[2px] bg-[#1E4068]" aria-hidden="true" />
-        </div>
-
-        {/* Live Translated Order Name */}
-        <div className="mt-4 min-h-[60px]">
-          {decoded.decodedTitle ? (
+        {/* Live Order Preview */}
+        <div className="mt-3 min-h-[52px] text-center">
+          {builtOrder.decodedTitle ? (
             <div>
               {customerName.trim() && (
                 <p className="text-xs font-semibold text-[#1E4068]">
@@ -225,46 +312,244 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                 </p>
               )}
               <p className="font-display text-2xl font-semibold leading-snug text-[#1C1917] sm:text-3xl">
-                {decoded.decodedTitle}
+                {builtOrder.decodedTitle}
               </p>
-              {decoded.recipeNote && (
-                <p className="mt-1 text-xs text-[#6B645C]">{decoded.recipeNote}</p>
-              )}
-              {decoded.unknownTokens.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#6B645C]">
-                  <span>Unlisted code:</span>
-                  {decoded.unknownTokens.map((tok) => (
-                    <button
-                      key={tok}
-                      type="button"
-                      onClick={() => onOpenMenuWithCode(tok)}
-                      className="inline-flex items-center gap-1 font-mono font-semibold text-[#1E4068] underline underline-offset-2"
-                    >
-                      <Plus className="h-3 w-3" />
-                      <span>Log &quot;{tok}&quot; to Menu</span>
-                    </button>
-                  ))}
-                </div>
+              {builtOrder.recipeNote && (
+                <p className="mt-1 text-xs text-[#6B645C]">{builtOrder.recipeNote}</p>
               )}
             </div>
           ) : (
             <p className="font-display text-xl text-[#9C948A]">
               {customerName.trim()
                 ? `Order for ${customerName.trim()}`
-                : 'Order preview appears here'}
+                : 'Tap options below to build an order'}
             </p>
           )}
         </div>
       </section>
 
-      {/* Dedicated Shorthand Keyboard */}
-      <OrderKeyboard
-        onKey={handleKey}
-        onBackspace={handleBackspace}
-        onSend={handleSend}
-        canSend={canSend}
-        isPeerConnected={isPeerConnected}
-      />
+      {/* Wide Send Button on Top */}
+      <button
+        type="button"
+        disabled={!canSend}
+        onClick={handleSend}
+        className="flex min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1E4068] px-6 py-3.5 text-base font-bold text-white shadow-[0_3px_0_0_#122742] transition-all hover:bg-[#173354] active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Send className="h-5 w-5 shrink-0" />
+        <span>
+          {canSend ? `Send Order · ${builtOrder.decodedTitle}` : 'Send Order'}
+        </span>
+      </button>
+
+      {/* Order Button Columns */}
+      <section
+        aria-label="Order option columns"
+        className="grid grid-cols-2 gap-2.5 md:grid-cols-6 items-stretch"
+      >
+        {/* Column 1: Size + Milk below Size */}
+        <div className={`${columnCardClass} col-span-1 order-1 md:order-1`}>
+          <div>
+            <h2 className={columnTitleClass}>Size</h2>
+            <div className="flex flex-col gap-1.5">
+              {sizeEntries.map((entry) => {
+                const active = selectedSizeId === entry.id;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      setSelectedSizeId((prev) => (prev === entry.id ? null : entry.id))
+                    }
+                    className={`${optionBtnBase} justify-center text-center ${
+                      active ? optionBtnActive : optionBtnInactive
+                    }`}
+                  >
+                    <span>{entry.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <h2 className={columnTitleClass}>Milk</h2>
+            <div className="flex flex-col gap-1.5">
+              {milkEntries.map((entry) => {
+                const active =
+                  effectiveMilkName.trim().toLowerCase() === entry.name.trim().toLowerCase();
+                const swatch = getMilkSwatchColor(entry.name);
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectMilk(entry.name)}
+                    className={`${optionBtnBase} text-left ${
+                      active ? optionBtnActive : optionBtnInactive
+                    }`}
+                  >
+                    {swatch && (
+                      <span
+                        aria-hidden="true"
+                        className={`h-2.5 w-2.5 shrink-0 rounded-xs ${swatch} ${
+                          active ? 'ring-1 ring-white/80' : ''
+                        }`}
+                      />
+                    )}
+                    <span className="truncate">{entry.name}</span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                aria-pressed={milkState.mode === 'none'}
+                onClick={handleToggleNoMilk}
+                className={`${optionBtnBase} justify-center text-center ${
+                  milkState.mode === 'none'
+                    ? 'border-[#1C1917] bg-[#1C1917] text-white'
+                    : 'border-dashed border-[#D8CEBC] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
+                }`}
+              >
+                <span>No Milk</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Columns 2-3: Drinks in Two Columns */}
+        <div className={`${columnCardClass} col-span-2 order-3 md:col-span-2 md:order-2`}>
+          <h2 className={columnTitleClass}>Drink</h2>
+          <div className="grid grid-cols-2 gap-1.5">
+            {drinkEntries.map((entry) => {
+              const active = selectedDrinkId === entry.id;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSelectedDrinkId((prev) => (prev === entry.id ? null : entry.id))
+                  }
+                  className={`${optionBtnBase} justify-center text-center ${
+                    active ? optionBtnActive : optionBtnInactive
+                  }`}
+                >
+                  <span>{entry.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Column 4: Sugar + Sweetener below Sugar (max 3) */}
+        <div className={`${columnCardClass} col-span-1 order-2 md:order-3`}>
+          <div>
+            <h2 className={columnTitleClass}>Sugar</h2>
+            <div className="flex flex-col gap-1.5">
+              {SUGAR_OPTIONS.map((opt) => {
+                const active = selectedSugarKey === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      setSelectedSugarKey((prev) => (prev === opt.key ? null : opt.key))
+                    }
+                    className={`${optionBtnBase} justify-center text-center text-sm font-bold ${
+                      active ? optionBtnActive : optionBtnInactive
+                    }`}
+                  >
+                    <span>{opt.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <h2 className={columnTitleClass}>Sweetener</h2>
+            <div className="flex flex-col gap-1.5">
+              {SWEETENER_OPTIONS.map((opt) => {
+                const active = selectedSweetenerKey === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      setSelectedSweetenerKey((prev) => (prev === opt.key ? null : opt.key))
+                    }
+                    className={`${optionBtnBase} justify-center text-center text-sm font-bold ${
+                      active ? optionBtnActive : optionBtnInactive
+                    }`}
+                  >
+                    <span>{opt.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Column 5: Syrup */}
+        <div className={`${columnCardClass} col-span-1 order-4 md:order-4`}>
+          <h2 className={columnTitleClass}>Syrup</h2>
+          <div className="flex flex-col gap-1.5">
+            {syrupEntries.map((entry) => {
+              const active = selectedSyrupIds.includes(entry.id);
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleMultiId(entry.id, setSelectedSyrupIds)}
+                  className={`${optionBtnBase} justify-center text-center ${
+                    active ? optionBtnActive : optionBtnInactive
+                  }`}
+                >
+                  {entry.emoji && (
+                    <span aria-hidden="true" className="text-sm leading-none">
+                      {entry.emoji}
+                    </span>
+                  )}
+                  <span>{entry.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Column 6: Modifiers */}
+        <div className={`${columnCardClass} col-span-1 order-5 md:order-5`}>
+          <h2 className={columnTitleClass}>Modifiers</h2>
+          <div className="flex flex-col gap-1.5">
+            {modifierEntries.map((entry) => {
+              const active = selectedModifierIds.includes(entry.id);
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleMultiId(entry.id, setSelectedModifierIds)}
+                  className={`${optionBtnBase} justify-center text-center ${
+                    active ? optionBtnActive : optionBtnInactive
+                  }`}
+                >
+                  {entry.emoji && (
+                    <span aria-hidden="true" className="text-sm leading-none">
+                      {entry.emoji}
+                    </span>
+                  )}
+                  <span>{entry.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Compact Recent Sent Status Strip */}
       {latestSent.length > 0 && (
@@ -287,9 +572,6 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                       </span>
                     )}
                     {order.decodedTitle}
-                  </p>
-                  <p className="mt-0.5 truncate font-mono text-xs text-[#6B645C]">
-                    {order.rawCode}
                   </p>
                 </div>
 

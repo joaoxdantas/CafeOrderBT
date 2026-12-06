@@ -6,6 +6,24 @@ export const ALLOWED_KEYBOARD_CHARS = new Set([
   '1', '2', '3', '4', '=', '+', '-', ' ', '/',
 ]);
 
+export function getDefaultEmojiForName(label: string): string {
+  const lower = label.trim().toLowerCase();
+  if (lower.includes('extra shot')) return '⚡';
+  if (lower.includes('iced')) return '🧊';
+  if (lower.includes('extra hot')) return '🔥';
+  if (lower.includes('warm')) return '🌡️';
+  if (lower.includes('decaf')) return '🌙';
+  if (lower.includes('ristretto')) return '💧';
+  if (lower.includes('half') || lower.includes('less')) return '📉';
+  if (lower.includes('honey')) return '🍯';
+  if (lower.includes('vanilla')) return '🌼';
+  if (lower.includes('caramel')) return '🍮';
+  if (lower.includes('hazelnut')) return '🌰';
+  if (lower.includes('sugar')) return '🥄';
+  if (lower.includes('equal') || lower.includes('sweetener')) return '🔹';
+  return '➕';
+}
+
 export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
   // Sizes
   { id: 'size-s', code: 's', name: 'Small', category: 'size', createdAt: 1 },
@@ -20,14 +38,19 @@ export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
   { id: 'milk-lf', code: 'lf', name: 'Lactose-Free', category: 'milk', createdAt: 9 },
   { id: 'milk-so', code: 'so', name: 'Soy', category: 'milk', createdAt: 10 },
 
+  // Syrups
+  { id: 'syrup-v', code: 'v', name: 'Vanilla', category: 'syrup', emoji: '🌼', createdAt: 15 },
+  { id: 'syrup-car', code: 'car', name: 'Caramel', category: 'syrup', emoji: '🍮', createdAt: 18 },
+  { id: 'syrup-haz', code: 'haz', name: 'Hazelnut', category: 'syrup', emoji: '🌰', createdAt: 19 },
+  { id: 'syrup-hon', code: 'hon', name: 'Honey', category: 'syrup', emoji: '🍯', createdAt: 20 },
+
   // Modifiers
-  { id: 'mod-d', code: 'd', name: 'Decaf', category: 'modifier', createdAt: 11 },
-  { id: 'mod-e', code: 'e', name: 'Extra Shot', category: 'modifier', createdAt: 12 },
-  { id: 'mod-i', code: 'i', name: 'Iced', category: 'modifier', createdAt: 13 },
-  { id: 'mod-h', code: 'h', name: 'Extra Hot', category: 'modifier', createdAt: 14 },
-  { id: 'mod-v', code: 'v', name: 'Vanilla', category: 'modifier', createdAt: 15 },
-  { id: 'mod-r', code: 'r', name: 'Ristretto', category: 'modifier', createdAt: 16 },
-  { id: 'mod-w', code: 'w', name: 'Warm', category: 'modifier', createdAt: 17 },
+  { id: 'mod-d', code: 'd', name: 'Decaf', category: 'modifier', emoji: '🌙', createdAt: 11 },
+  { id: 'mod-e', code: 'e', name: 'Extra Shot', category: 'modifier', emoji: '⚡', createdAt: 12 },
+  { id: 'mod-i', code: 'i', name: 'Iced', category: 'modifier', emoji: '🧊', createdAt: 13 },
+  { id: 'mod-h', code: 'h', name: 'Extra Hot', category: 'modifier', emoji: '🔥', createdAt: 14 },
+  { id: 'mod-r', code: 'r', name: 'Ristretto', category: 'modifier', emoji: '💧', createdAt: 16 },
+  { id: 'mod-w', code: 'w', name: 'Warm', category: 'modifier', emoji: '🌡️', createdAt: 17 },
 
   // Drinks / Recipes (all codes strictly use the keyboard alphabet)
   {

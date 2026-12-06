@@ -1,6 +1,6 @@
 export type ScreenRole = 'order' | 'prep' | 'menu';
 
-export type MenuCategory = 'drink' | 'size' | 'milk' | 'modifier';
+export type MenuCategory = 'drink' | 'size' | 'milk' | 'syrup' | 'modifier';
 
 export interface MenuEntry {
   id: string;
@@ -9,6 +9,7 @@ export interface MenuEntry {
   category: MenuCategory;
   defaultMilk?: string;
   recipe?: string;
+  emoji?: string;
   createdAt: number;
 }
 
