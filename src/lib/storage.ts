@@ -246,6 +246,44 @@ export async function getMenuEntries(): Promise<MenuEntry[]> {
         }
       }
 
+      const strongSeeded = await new Promise<boolean>((resolve) => {
+        try {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get('strong_modifier_v1');
+          req.onsuccess = () => resolve(Boolean(req.result?.value));
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+
+      if (!strongSeeded) {
+        if (!current.some((m) => m.name.trim().toLowerCase() === 'strong')) {
+          current = [
+            ...current,
+            {
+              id: 'mod-str',
+              code: 'sg',
+              name: 'Strong',
+              category: 'modifier',
+              emoji: '⚡',
+              createdAt: 12.5,
+            },
+          ];
+          changed = true;
+        }
+        try {
+          await new Promise<void>((resolve) => {
+            const tx = db.transaction(META_STORE, 'readwrite');
+            tx.objectStore(META_STORE).put({ key: 'strong_modifier_v1', value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore meta write error
+        }
+      }
+
       if (changed) {
         await replaceMenuEntries(current);
       }

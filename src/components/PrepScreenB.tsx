@@ -178,9 +178,28 @@ function getCoffeeSizeBucket(
   sizes: string[]
 ): { key: 'small' | 'medium' | 'large'; shots: number } {
   const primary = (sizes[0] ?? '').trim().toLowerCase();
-  if (primary.includes('large')) return { key: 'large', shots: 3 };
-  if (primary.includes('medium')) return { key: 'medium', shots: 2 };
+  if (primary.includes('large') || primary === 'l' || primary === 'lg') {
+    return { key: 'large', shots: 3 };
+  }
+  if (
+    primary.includes('medium') ||
+    primary.includes('regular') ||
+    primary === 'm' ||
+    primary === 'med'
+  ) {
+    return { key: 'medium', shots: 2 };
+  }
   return { key: 'small', shots: 1 };
+}
+
+function isExtraShotModifier(label: string): boolean {
+  const m = label.trim().toLowerCase();
+  return (
+    m.includes('strong') ||
+    m.includes('extra shot') ||
+    m.includes('double shot') ||
+    m === '+'
+  );
 }
 
 function computePrepAid(
@@ -238,9 +257,7 @@ function computePrepAid(
       orderShots = orderShots > 1 ? Math.max(0.5, orderShots - halfCount) : 0.5;
     }
 
-    const orderExtraShots = parts.modifiers.filter((m) =>
-      m.toLowerCase().includes('extra shot')
-    ).length;
+    const orderExtraShots = parts.modifiers.filter(isExtraShotModifier).length;
     extraShots += orderExtraShots;
     orderShots += orderExtraShots;
 
@@ -434,10 +451,13 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
 
             {prepAid.extraShots > 0 && (
               <span
-                className="inline-flex min-h-[38px] items-center rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2.5 py-1 font-sans text-base font-extrabold tabular-nums text-[#6B645C]"
-                title={`${prepAid.extraShots} extra ${prepAid.extraShots === 1 ? 'shot' : 'shots'}`}
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2.5 py-1 font-sans text-base font-extrabold tabular-nums text-[#1C1917]"
+                title={`${prepAid.extraShots} strong / extra ${prepAid.extraShots === 1 ? 'shot' : 'shots'}`}
               >
-                +{prepAid.extraShots}
+                <span>+{prepAid.extraShots}</span>
+                <span aria-hidden="true" className="text-sm leading-none">
+                  ⚡
+                </span>
               </span>
             )}
 
