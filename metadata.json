@@ -1,0 +1,6 @@
+{
+  "name": "Paperdrop",
+  "description": "Offline-first tactile notebook for sending text notes, checklists, and code snippets directly between paired devices on closed Wi-Fi without internet.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#FBF9F5"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" stroke="#E5DEC9" stroke-width="4"/>
+  <!-- Folded Paper Sheet -->
+  <path d="M132 108C132 94.7452 142.745 84 156 84H304L380 160V404C380 417.255 369.255 428 356 428H156C142.745 428 132 417.255 132 404V108Z" fill="#FFFFFF" stroke="#1C1917" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Fold Corner -->
+  <path d="M304 84V144C304 152.837 311.163 160 320 160H380" fill="#F3EFE6" stroke="#1C1917" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Ruled Notebook Lines -->
+  <line x1="176" y1="212" x2="336" y2="212" stroke="#D8CEBC" stroke-width="12" stroke-linecap="round"/>
+  <line x1="176" y1="256" x2="292" y2="256" stroke="#D8CEBC" stroke-width="12" stroke-linecap="round"/>
+  <!-- Fountain Pen Prussian Ink Drop / Beacon -->
+  <path d="M256 290C256 290 218 332 218 356C218 376.987 235.013 394 256 394C276.987 394 294 376.987 294 356C294 332 256 290 256 290Z" fill="#1E4068"/>
+  <circle cx="246" cy="356" r="7" fill="#FBF9F5" opacity="0.85"/>
+</svg>
