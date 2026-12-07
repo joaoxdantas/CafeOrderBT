@@ -1,5 +1,14 @@
-import React, { useState } from 'react';
-import { Bell, BellOff, Check, RotateCcw, ScanLine, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Bell,
+  BellOff,
+  Check,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  ScanLine,
+  Trash2,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { decodeOrderShorthand, getDefaultEmojiForName } from '../lib/menuParser';
 import { MenuEntry, OrderParts, OrderTicket } from '../types/order';
@@ -439,6 +448,44 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
 }) => {
   const [tab, setTab] = useState<'queued' | 'ready'>('queued');
   const [showRecipes, setShowRecipes] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+
+  const enterFullScreen = () => {
+    setTab('queued');
+    setIsFullScreen(true);
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        void el.requestFullscreen().catch(() => {});
+      }
+    } catch {
+      // Fallback overlay handles full screen on iOS/restricted browsers
+    }
+  };
+
+  const exitFullScreen = () => {
+    setIsFullScreen(false);
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    } catch {
+      // Ignore exit error
+    }
+  };
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFullScreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFullScreen]);
 
   // Oldest on the left, newest arriving on the right (queue moves R -> L)
   const queuedOrders = orders
@@ -450,6 +497,262 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
     .sort((a, b) => b.updatedAt - a.updatedAt);
 
   const prepAid = computePrepAid(queuedOrders, menuEntries);
+
+  if (isFullScreen) {
+    return (
+      <div
+        role="dialog"
+        aria-label="Full screen queue"
+        className="fixed inset-0 z-50 flex h-dvh w-screen flex-col gap-2.5 overflow-hidden bg-[#FBF9F5] p-2.5 sm:gap-3.5 sm:p-4"
+      >
+        {/* Top Strip: Visual Aid Only + Minimal Exit Button */}
+        <div className="flex items-start justify-between gap-2">
+          <section
+            aria-label="Queue milk and coffee shot summary"
+            className="flex min-h-[46px] flex-1 flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E5DEC9] bg-white px-2.5 py-2 sm:gap-3.5 sm:px-4 sm:py-2.5"
+          >
+            {queuedOrders.length > 0 ? (
+              <>
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                  {prepAid.milks.length > 0 ? (
+                    prepAid.milks.map((m) => (
+                      <span
+                        key={m.key}
+                        className={`inline-flex items-center rounded-lg border px-2.5 py-1 font-sans text-sm sm:text-lg font-extrabold tabular-nums leading-none ${m.style.bg} ${m.style.text} ${m.style.border}`}
+                      >
+                        {m.count} {m.shortLabel}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-sm sm:text-base font-medium text-[#6B645C]">
+                      No milk
+                    </span>
+                  )}
+                </div>
+
+                <span
+                  className="hidden h-6 w-px bg-[#E5DEC9] sm:inline-block"
+                  aria-hidden="true"
+                />
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                  {prepAid.coffeeSizes.map((item) => (
+                    <div
+                      key={item.key}
+                      className="inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2 py-0.5 sm:px-3 sm:py-1 text-[#1C1917]"
+                      title={`${item.count} ${item.name}`}
+                      aria-label={`${item.count} ${item.name}`}
+                    >
+                      <span className="font-sans text-sm sm:text-lg font-extrabold tabular-nums leading-none">
+                        {item.count}
+                      </span>
+                      <span className="inline-flex items-center -space-x-0.5">
+                        {Array.from({ length: item.cupCount }).map((_, idx) => (
+                          <CoffeeCupGraphic
+                            key={`${item.key}-fs-cup-${idx}`}
+                            className="h-4 w-4 sm:h-6 sm:w-6"
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+
+                  {prepAid.extraShots > 0 && (
+                    <span
+                      className="inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2 py-0.5 sm:px-2.5 sm:py-1 font-sans text-sm sm:text-base font-extrabold tabular-nums text-[#1C1917]"
+                      title={`${prepAid.extraShots} strong / extra ${
+                        prepAid.extraShots === 1 ? 'shot' : 'shots'
+                      }`}
+                    >
+                      <span>+{prepAid.extraShots}</span>
+                      <span aria-hidden="true" className="text-xs sm:text-sm leading-none">
+                        ⚡
+                      </span>
+                    </span>
+                  )}
+
+                  <span
+                    className="inline-flex min-h-[34px] sm:min-h-[38px] items-center rounded-lg border border-[#1C1917]/20 bg-[#F3EFE6] px-2.5 py-0.5 sm:px-3 sm:py-1 font-sans text-sm sm:text-lg font-extrabold tabular-nums leading-none text-[#1C1917]"
+                    title={`${prepAid.totalShots} total coffee ${
+                      prepAid.totalShots === 1 ? 'shot' : 'shots'
+                    }`}
+                  >
+                    {prepAid.totalShots} {prepAid.totalShots === 1 ? 'shot' : 'shots'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <span className="font-sans text-sm sm:text-base font-bold text-[#6B645C]">
+                Queue Clear
+              </span>
+            )}
+          </section>
+
+          <button
+            type="button"
+            onClick={exitFullScreen}
+            aria-label="Exit full screen"
+            className="inline-flex min-h-[46px] min-w-[46px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-[#E5DEC9] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F3EFE6]"
+          >
+            <Minimize2 className="h-5 w-5 text-[#1E4068]" />
+            <span className="hidden sm:inline">Exit</span>
+          </button>
+        </div>
+
+        {/* Full-Height Screen-Adapted Queue Cards */}
+        {queuedOrders.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-[#E5DEC9] bg-white p-8 text-center">
+            <p className="font-display text-2xl font-semibold text-[#1C1917]">
+              No orders in queue
+            </p>
+            <p className="mt-2 text-base text-[#6B645C]">
+              New drinks will appear here automatically.
+            </p>
+          </div>
+        ) : (
+          <div
+            aria-label="Full screen preparation queue, oldest on left"
+            className="flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-1 sm:gap-4"
+          >
+            <AnimatePresence initial={false} mode="popLayout">
+              {queuedOrders.map((order, idx) => {
+                const parts = resolveOrderParts(order, menuEntries);
+                const acronymTokens = buildOrderAcronymTokens(
+                  parts,
+                  menuEntries,
+                  order.decodedTitle
+                );
+                const sizeText = parts.sizes.join(' ') || 'Standard';
+                const milkText = parts.milks.join(' · ');
+                const drinkText = parts.drinks.join(' · ') || order.decodedTitle;
+                const extras = [...parts.modifiers, ...parts.sweeteners];
+
+                return (
+                  <motion.article
+                    key={order.id}
+                    layout
+                    initial={{ opacity: 0, x: 48 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -48 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className={`flex h-full min-h-0 shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-white ${
+                      queuedOrders.length === 1
+                        ? 'w-full max-w-[440px] mx-auto snap-center'
+                        : 'w-[calc(100vw-2.75rem)] max-w-[390px] sm:w-[300px] lg:w-[320px] snap-center sm:snap-start'
+                    } ${
+                      idx === 0
+                        ? 'border-2 border-[#1C1917] shadow-md'
+                        : 'border border-[#E5DEC9]'
+                    }`}
+                  >
+                    <div className="flex min-h-0 flex-1 flex-col">
+                      {/* Ticket Meta Header */}
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E5DEC9] px-4 py-2.5 text-base text-[#6B645C]">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="font-mono font-bold text-[#1C1917] tabular-nums shrink-0">
+                            #{String(order.orderNumber).padStart(2, '0')}
+                          </span>
+                          {order.customerName && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="truncate font-bold text-[#1E4068]">
+                                {order.customerName}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <span className="font-mono text-sm font-medium tabular-nums shrink-0">
+                          {formatTime(order.createdAt)}
+                        </span>
+                      </div>
+
+                      {/* Big Colored Acronym Title */}
+                      <div className="border-b border-[#E5DEC9] bg-[#FBF9F5] px-4 py-3.5 sm:py-4">
+                        <h2
+                          aria-label={order.decodedTitle}
+                          className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-sans text-4xl sm:text-[42px] font-black leading-none tracking-wide"
+                        >
+                          {acronymTokens.map((tok, tIdx) => (
+                            <span
+                              key={`${order.id}-fs-tok-${tIdx}`}
+                              className={tok.colorClass}
+                            >
+                              {tok.text}
+                            </span>
+                          ))}
+                        </h2>
+                      </div>
+
+                      {/* Scrollable Screen-Adapted Body */}
+                      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
+                        <div className="space-y-1">
+                          <p className="font-sans text-3xl sm:text-[34px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                            {sizeText}
+                          </p>
+                          <p className="font-sans text-3xl sm:text-[34px] font-extrabold leading-tight tracking-tight text-[#1C1917]">
+                            {drinkText}
+                          </p>
+                        </div>
+
+                        {milkText && (
+                          <p
+                            className={`font-sans text-2xl font-extrabold leading-snug tracking-tight ${getMilkTextColor(
+                              milkText
+                            )}`}
+                          >
+                            {milkText}
+                          </p>
+                        )}
+
+                        {extras.length > 0 && (
+                          <div className="space-y-2 border-t border-[#E5DEC9] pt-3">
+                            {extras.map((extra, eIdx) => {
+                              const emoji = getExtraEmoji(extra, menuEntries);
+                              return (
+                                <p
+                                  key={`${order.id}-fs-ext-${eIdx}`}
+                                  className="flex items-center gap-2.5 font-sans text-xl font-bold leading-snug tracking-tight text-[#1C1917]"
+                                >
+                                  {emoji && (
+                                    <span aria-hidden="true" className="text-2xl leading-none">
+                                      {emoji}
+                                    </span>
+                                  )}
+                                  <span>{extra}</span>
+                                </p>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {showRecipes && order.recipeNote && (
+                          <p className="border-t border-[#E5DEC9] pt-3 text-sm leading-snug text-[#6B645C]">
+                            {order.recipeNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Bottom Mark Ready CTA */}
+                    <div className="border-t border-[#E5DEC9] p-3">
+                      <button
+                        type="button"
+                        onClick={() => onMarkReady(order.id)}
+                        className="inline-flex min-h-[58px] w-full items-center justify-center gap-2 rounded-xl bg-[#2A6243] px-4 py-3 text-lg font-bold text-white transition-colors hover:bg-[#225036]"
+                      >
+                        <Check className="h-5 w-5" />
+                        <span>Mark Ready</span>
+                      </button>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full space-y-3">
@@ -527,6 +830,16 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
           >
             <ScanLine className="h-4 w-4 text-[#1E4068]" />
             <span>Scan QR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={enterFullScreen}
+            aria-label="Full screen queue"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1E4068] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#173354]"
+          >
+            <Maximize2 className="h-4 w-4" />
+            <span>Full Screen</span>
           </button>
 
           <button
