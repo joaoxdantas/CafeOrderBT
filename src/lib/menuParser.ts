@@ -15,6 +15,8 @@ export function getDefaultEmojiForName(label: string): string {
   if (lower.includes('decaf')) return '🌙';
   if (lower.includes('ristretto')) return '💧';
   if (lower.includes('half') || lower.includes('less')) return '📉';
+  if (lower.includes('dash') && lower.includes('milk')) return '🥛';
+  if (lower.includes('3/4')) return '🥃';
   if (lower.includes('honey')) return '🍯';
   if (lower.includes('vanilla')) return '🌼';
   if (lower.includes('caramel')) return '🍮';
@@ -53,6 +55,8 @@ export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
   { id: 'mod-h', code: 'h', name: 'Extra Hot', category: 'modifier', emoji: '🔥', createdAt: 14 },
   { id: 'mod-r', code: 'r', name: 'Ristretto', category: 'modifier', emoji: '💧', createdAt: 16 },
   { id: 'mod-w', code: 'w', name: 'Warm', category: 'modifier', emoji: '🌡️', createdAt: 17 },
+  { id: 'mod-dm', code: 'dm', name: 'Dash of Milk', category: 'modifier', emoji: '🥛', createdAt: 17.5 },
+  { id: 'mod-34', code: '3/4', name: '3/4', category: 'modifier', emoji: '🥃', createdAt: 17.8 },
 
   // Drinks / Recipes (all codes strictly use the keyboard alphabet)
   {

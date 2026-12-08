@@ -473,7 +473,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         /* Order Button Columns (Landscape iPad Proportional 5-Group Grid) */
         <section
           aria-label="Order option columns"
-          className="grid grid-cols-2 gap-2.5 md:min-h-[clamp(440px,calc(100dvh-252px),640px)] md:grid-cols-[2.8fr_3.6fr_1.6fr_2fr_2fr] items-stretch"
+          className="grid grid-cols-2 gap-2.5 md:min-h-[clamp(440px,calc(100dvh-252px),640px)] md:grid-cols-[2.8fr_3.5fr_1.5fr_1.9fr_2.3fr] items-stretch"
         >
         {/* Column 1: Size + Milk below Size */}
         <div className={`${columnCardClass} col-span-1 order-1 md:order-1`}>
@@ -662,7 +662,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         {/* Column 6: Modifiers */}
         <div className={`${columnCardClass} col-span-1 order-5 md:order-5`}>
           <h2 className={columnTitleClass}>Modifiers</h2>
-          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1.5">
+          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1">
             {modifierEntries.map((entry) => {
               const active = selectedModifierIds.includes(entry.id);
               return (
@@ -671,16 +671,16 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleMultiField('selectedModifierIds', entry.id)}
-                  className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-[17px] xl:text-lg ${
+                  className={`${optionBtnBase} min-h-[38px] lg:min-h-[40px] justify-center px-2 py-1 text-center text-sm lg:text-[15px] xl:text-[17px] ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
                 >
                   {entry.emoji && (
-                    <span aria-hidden="true" className="text-lg lg:text-xl leading-none">
+                    <span aria-hidden="true" className="text-base lg:text-lg leading-none shrink-0">
                       {entry.emoji}
                     </span>
                   )}
-                  <span>{entry.name}</span>
+                  <span className="truncate">{entry.name}</span>
                 </button>
               );
             })}

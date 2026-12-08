@@ -338,6 +338,58 @@ export async function getMenuEntries(): Promise<MenuEntry[]> {
         }
       }
 
+      const dashAndThreeQuarterSeeded = await new Promise<boolean>((resolve) => {
+        try {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get('dash_34_modifiers_v1');
+          req.onsuccess = () => resolve(Boolean(req.result?.value));
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+
+      if (!dashAndThreeQuarterSeeded) {
+        if (!current.some((m) => m.name.trim().toLowerCase() === 'dash of milk')) {
+          current = [
+            ...current,
+            {
+              id: 'mod-dm',
+              code: 'dm',
+              name: 'Dash of Milk',
+              category: 'modifier',
+              emoji: '🥛',
+              createdAt: 17.5,
+            },
+          ];
+          changed = true;
+        }
+        if (!current.some((m) => m.name.trim().toLowerCase() === '3/4')) {
+          current = [
+            ...current,
+            {
+              id: 'mod-34',
+              code: '3/4',
+              name: '3/4',
+              category: 'modifier',
+              emoji: '🥃',
+              createdAt: 17.8,
+            },
+          ];
+          changed = true;
+        }
+        try {
+          await new Promise<void>((resolve) => {
+            const tx = db.transaction(META_STORE, 'readwrite');
+            tx.objectStore(META_STORE).put({ key: 'dash_34_modifiers_v1', value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore meta write error
+        }
+      }
+
       if (changed) {
         await replaceMenuEntries(current);
       }

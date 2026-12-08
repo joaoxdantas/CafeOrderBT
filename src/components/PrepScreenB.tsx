@@ -175,6 +175,8 @@ function getModifierAcronym(modName: string, menuEntries: MenuEntry[]): string {
   if (m.includes('warm')) return 'WRM';
   if (m.includes('ristretto')) return 'RIS';
   if (m.includes('half') || m.includes('less')) return '1/2';
+  if (m.includes('3/4')) return '3/4';
+  if (m.includes('dash')) return 'DASH';
   if (m.includes('vanilla')) return 'VAN';
   if (m.includes('caramel')) return 'CAR';
   if (m.includes('hazelnut')) return 'HAZ';
