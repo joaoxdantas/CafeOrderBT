@@ -25,6 +25,8 @@ export interface OrderParts {
   sweeteners: string[];
 }
 
+export type OrderInputMode = 'buttons' | 'keyboard';
+
 export interface OrderBuilderDraft {
   selectedSizeId: string | null;
   milkState: { mode: 'auto' | 'custom' | 'none'; name: string };
@@ -34,6 +36,7 @@ export interface OrderBuilderDraft {
   selectedSyrupIds: string[];
   selectedModifierIds: string[];
   customerName: string;
+  rawCode: string;
 }
 
 export interface OrderTicket {

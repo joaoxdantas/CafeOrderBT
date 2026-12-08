@@ -1,12 +1,22 @@
 import React, { useMemo, useRef } from 'react';
-import { CheckCheck, QrCode, RotateCcw, Send, X } from 'lucide-react';
-import { MenuEntry, OrderBuilderDraft, OrderParts, OrderTicket } from '../types/order';
+import { CheckCheck, Keyboard, LayoutGrid, QrCode, RotateCcw, Send, X } from 'lucide-react';
+import { decodeOrderShorthand } from '../lib/menuParser';
+import {
+  MenuEntry,
+  OrderBuilderDraft,
+  OrderInputMode,
+  OrderParts,
+  OrderTicket,
+} from '../types/order';
+import { OrderKeyboard } from './OrderKeyboard';
 
 interface OrderScreenAProps {
   menuEntries: MenuEntry[];
   recentOrders: OrderTicket[];
   draft: OrderBuilderDraft;
   onChangeDraft: React.Dispatch<React.SetStateAction<OrderBuilderDraft>>;
+  inputMode: OrderInputMode;
+  onChangeInputMode: (mode: OrderInputMode) => void;
   isPeerConnected: boolean;
   peerName: string;
   onSendOrder: (
@@ -20,6 +30,7 @@ interface OrderScreenAProps {
   ) => void;
   onShareOrderQR: (order: OrderTicket) => void;
   onOpenPairing: () => void;
+  onAddUnknownCode?: (code: string) => void;
 }
 
 const SUGAR_OPTIONS = [
@@ -52,11 +63,14 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   recentOrders,
   draft,
   onChangeDraft,
+  inputMode,
+  onChangeInputMode,
   isPeerConnected,
   peerName,
   onSendOrder,
   onShareOrderQR,
   onOpenPairing,
+  onAddUnknownCode,
 }) => {
   const {
     selectedSizeId,
@@ -67,6 +81,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
     selectedSyrupIds,
     selectedModifierIds,
     customerName,
+    rawCode: draftRawCode,
   } = draft;
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -115,7 +130,22 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
     [effectiveMilkName, milkEntries]
   );
 
+  const decodedKeyboard = useMemo(
+    () => decodeOrderShorthand(draftRawCode, menuEntries),
+    [draftRawCode, menuEntries]
+  );
+
   const builtOrder = useMemo(() => {
+    if (inputMode === 'keyboard') {
+      return {
+        rawCode: draftRawCode.trim(),
+        decodedTitle: decodedKeyboard.decodedTitle,
+        recipeNote: decodedKeyboard.recipeNote,
+        parts: decodedKeyboard.parts,
+        unknownTokens: decodedKeyboard.unknownTokens,
+      };
+    }
+
     const sizes = selectedSize ? [selectedSize.name] : [];
     const milks = effectiveMilkName ? [effectiveMilkName] : [];
     const drinks = selectedDrink ? [selectedDrink.name] : [];
@@ -148,10 +178,14 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
       decodedTitle,
       recipeNote,
       parts,
+      unknownTokens: [] as string[],
     };
   }, [
+    decodedKeyboard,
+    draftRawCode,
     effectiveMilkEntry,
     effectiveMilkName,
+    inputMode,
     selectedDrink,
     selectedModifiers,
     selectedSize,
@@ -161,13 +195,15 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   ]);
 
   const hasAnySelection =
-    Boolean(selectedSizeId) ||
-    milkState.mode !== 'auto' ||
-    Boolean(selectedDrinkId) ||
-    Boolean(selectedSugarKey) ||
-    Boolean(selectedSweetenerKey) ||
-    selectedSyrupIds.length > 0 ||
-    selectedModifierIds.length > 0;
+    inputMode === 'keyboard'
+      ? draftRawCode.trim().length > 0
+      : Boolean(selectedSizeId) ||
+        milkState.mode !== 'auto' ||
+        Boolean(selectedDrinkId) ||
+        Boolean(selectedSugarKey) ||
+        Boolean(selectedSweetenerKey) ||
+        selectedSyrupIds.length > 0 ||
+        selectedModifierIds.length > 0;
 
   const canSend = builtOrder.decodedTitle.trim().length > 0;
 
@@ -181,6 +217,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
       selectedSyrupIds: [],
       selectedModifierIds: [],
       customerName: '',
+      rawCode: '',
     });
   };
 
@@ -303,7 +340,40 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
             </div>
           </div>
 
-          <div className="flex min-w-[72px] justify-end shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label="Order input mode"
+              className="inline-grid grid-cols-2 gap-1 rounded-xl bg-[#F3EFE6] p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={inputMode === 'buttons'}
+                onClick={() => onChangeInputMode('buttons')}
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  inputMode === 'buttons'
+                    ? 'bg-white text-[#1C1917] shadow-xs'
+                    : 'text-[#6B645C] hover:text-[#1C1917]'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>Buttons</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={inputMode === 'keyboard'}
+                onClick={() => onChangeInputMode('keyboard')}
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  inputMode === 'keyboard'
+                    ? 'bg-white text-[#1C1917] shadow-xs'
+                    : 'text-[#6B645C] hover:text-[#1C1917]'
+                }`}
+              >
+                <Keyboard className="h-3.5 w-3.5" />
+                <span>Keyboard</span>
+              </button>
+            </div>
+
             {(hasAnySelection || customerName.trim().length > 0) && (
               <button
                 type="button"
@@ -334,11 +404,22 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   · {builtOrder.recipeNote}
                 </p>
               )}
+              {builtOrder.unknownTokens.length > 0 && onAddUnknownCode && (
+                <button
+                  type="button"
+                  onClick={() => onAddUnknownCode(builtOrder.unknownTokens[0])}
+                  className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  + Add "{builtOrder.unknownTokens[0]}" to Menu
+                </button>
+              )}
             </>
           ) : (
             <p className="font-display text-lg sm:text-xl text-[#9C948A]">
               {customerName.trim()
                 ? `Order for ${customerName.trim()}`
+                : inputMode === 'keyboard'
+                ? 'Type shorthand code below to build an order'
                 : 'Tap options below to build an order'}
             </p>
           )}
@@ -358,11 +439,20 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         </span>
       </button>
 
-      {/* Order Button Columns (Landscape iPad Proportional 5-Group Grid) */}
-      <section
-        aria-label="Order option columns"
-        className="grid grid-cols-2 gap-2.5 md:grid-cols-[2.7fr_3.6fr_1.7fr_2fr_2fr] items-stretch"
-      >
+      {inputMode === 'keyboard' ? (
+        <OrderKeyboard
+          value={draftRawCode}
+          canSend={canSend}
+          onChange={(next) => onChangeDraft((prev) => ({ ...prev, rawCode: next }))}
+          onSend={handleSend}
+          onClear={resetBuilder}
+        />
+      ) : (
+        /* Order Button Columns (Landscape iPad Proportional 5-Group Grid) */
+        <section
+          aria-label="Order option columns"
+          className="grid grid-cols-2 gap-2.5 md:grid-cols-[2.7fr_3.6fr_1.7fr_2fr_2fr] items-stretch"
+        >
         {/* Column 1: Size + Milk below Size */}
         <div className={`${columnCardClass} col-span-1 order-1 md:order-1`}>
           <div>
@@ -580,6 +670,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* Compact Recent Sent Status Strip */}
       {latestSent.length > 0 && (

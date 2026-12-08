@@ -32,11 +32,14 @@ import {
   DeviceProfile,
   MenuEntry,
   OrderBuilderDraft,
+  OrderInputMode,
   OrderParts,
   OrderPrepStatus,
   OrderTicket,
   ScreenRole,
 } from './types/order';
+
+const LS_INPUT_MODE_KEY = 'paperdrop_order_input_mode_v1';
 
 export const EMPTY_ORDER_DRAFT: OrderBuilderDraft = {
   selectedSizeId: null,
@@ -47,6 +50,7 @@ export const EMPTY_ORDER_DRAFT: OrderBuilderDraft = {
   selectedSyrupIds: [],
   selectedModifierIds: [],
   customerName: '',
+  rawCode: '',
 };
 
 function playOrderChime() {
@@ -95,6 +99,23 @@ export default function App() {
   const [isPairingOpen, setIsPairingOpen] = useState(false);
   const [prefillMenuCode, setPrefillMenuCode] = useState('');
   const [orderDraft, setOrderDraft] = useState<OrderBuilderDraft>(EMPTY_ORDER_DRAFT);
+  const [orderInputMode, setOrderInputMode] = useState<OrderInputMode>(() => {
+    try {
+      const saved = localStorage.getItem(LS_INPUT_MODE_KEY);
+      return saved === 'keyboard' ? 'keyboard' : 'buttons';
+    } catch {
+      return 'buttons';
+    }
+  });
+
+  const handleChangeOrderInputMode = (mode: OrderInputMode) => {
+    setOrderInputMode(mode);
+    try {
+      localStorage.setItem(LS_INPUT_MODE_KEY, mode);
+    } catch {
+      // Ignore storage error
+    }
+  };
   const [orderQRState, setOrderQRState] = useState<{
     mode: 'share' | 'scan' | null;
     order: OrderTicket | null;
@@ -456,11 +477,17 @@ export default function App() {
             recentOrders={orders.filter((o) => o.direction !== 'received')}
             draft={orderDraft}
             onChangeDraft={setOrderDraft}
+            inputMode={orderInputMode}
+            onChangeInputMode={handleChangeOrderInputMode}
             isPeerConnected={isPeerConnected}
             peerName={peer.peerName}
             onSendOrder={handleSendOrder}
             onShareOrderQR={(order) => setOrderQRState({ mode: 'share', order })}
             onOpenPairing={() => setIsPairingOpen(true)}
+            onAddUnknownCode={(code) => {
+              setPrefillMenuCode(code);
+              handleSelectRole('menu');
+            }}
           />
         )}
 
