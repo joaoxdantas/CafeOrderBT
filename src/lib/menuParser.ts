@@ -50,7 +50,6 @@ export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
   // Modifiers
   { id: 'mod-d', code: 'd', name: 'Decaf', category: 'modifier', emoji: '🌙', createdAt: 11 },
   { id: 'mod-e', code: 'e', name: 'Extra Shot', category: 'modifier', emoji: '⚡', createdAt: 12 },
-  { id: 'mod-str', code: 'sg', name: 'Strong', category: 'modifier', emoji: '⚡', createdAt: 12.5 },
   { id: 'mod-i', code: 'i', name: 'Iced', category: 'modifier', emoji: '🧊', createdAt: 13 },
   { id: 'mod-h', code: 'h', name: 'Extra Hot', category: 'modifier', emoji: '🔥', createdAt: 14 },
   { id: 'mod-r', code: 'r', name: 'Ristretto', category: 'modifier', emoji: '💧', createdAt: 16 },

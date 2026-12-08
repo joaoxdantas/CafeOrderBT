@@ -198,7 +198,7 @@ export const OrderKeyboard: React.FC<OrderKeyboardProps> = ({
         Examples: <span className="font-mono font-semibold text-[#1C1917]">safw</span> (Small Almond Flat White),{' '}
         <span className="font-mono font-semibold text-[#1C1917]">moc 1=</span> (Medium Oat Cappuccino 1 Equal),{' '}
         <span className="font-mono font-semibold text-[#1C1917]">+</span> (Extra Shot),{' '}
-        <span className="font-mono font-semibold text-[#1C1917]">sg</span> (Strong)
+        <span className="font-mono font-semibold text-[#1C1917]">dm</span> (Dash of Milk)
       </p>
     </section>
   );

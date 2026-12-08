@@ -662,7 +662,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         {/* Column 6: Modifiers */}
         <div className={`${columnCardClass} col-span-1 order-5 md:order-5`}>
           <h2 className={columnTitleClass}>Modifiers</h2>
-          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1">
+          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1.5">
             {modifierEntries.map((entry) => {
               const active = selectedModifierIds.includes(entry.id);
               return (
@@ -671,7 +671,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleMultiField('selectedModifierIds', entry.id)}
-                  className={`${optionBtnBase} min-h-[38px] lg:min-h-[40px] justify-center px-2 py-1 text-center text-sm lg:text-[15px] xl:text-[17px] ${
+                  className={`${optionBtnBase} min-h-[42px] lg:min-h-[44px] justify-center px-2 py-1.5 text-center text-sm lg:text-[15px] xl:text-[17px] ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
                 >
