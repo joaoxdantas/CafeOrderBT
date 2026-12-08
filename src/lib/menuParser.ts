@@ -29,6 +29,7 @@ export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
   { id: 'size-s', code: 's', name: 'Small', category: 'size', createdAt: 1 },
   { id: 'size-m', code: 'm', name: 'Medium', category: 'size', createdAt: 2 },
   { id: 'size-l', code: 'l', name: 'Large', category: 'size', createdAt: 3 },
+  { id: 'size-pic', code: 'p', name: 'Piccolo', category: 'size', createdAt: 3.5 },
 
   // Milks
   { id: 'milk-f', code: 'f', name: 'Full Cream', category: 'milk', createdAt: 4 },
@@ -107,15 +108,6 @@ export const DEFAULT_MENU_ENTRIES: MenuEntry[] = [
     defaultMilk: '',
     recipe: 'Hot water topped with espresso shot',
     createdAt: 25,
-  },
-  {
-    id: 'drink-pic',
-    code: 'p',
-    name: 'Piccolo',
-    category: 'drink',
-    defaultMilk: 'Full Cream',
-    recipe: 'Ristretto shot in 90ml glass with steamed milk',
-    createdAt: 26,
   },
   {
     id: 'drink-mac',
@@ -425,9 +417,22 @@ export function decodeOrderShorthand(
     else if (part.kind === 'unknown') unknownTokens.push(part.text);
   }
 
+  // Piccolo is a size that normally defaults to Latte
+  if (
+    drinks.length === 0 &&
+    sizes.some((s) => s.trim().toLowerCase() === 'piccolo')
+  ) {
+    const latteEntry = menuEntries.find(
+      (e) => e.category === 'drink' && e.name.trim().toLowerCase() === 'latte'
+    );
+    if (latteEntry) {
+      drinks.push(latteEntry);
+    }
+  }
+
   const primaryDrink = drinks[0];
 
-  // Auto-apply defaultMilk (e.g. Full Cream for Chai/Cappuccino) when no milk token was entered
+  // Auto-apply defaultMilk (e.g. Full Cream for Chai/Cappuccino/Latte) when no milk token was entered
   if (milks.length === 0 && primaryDrink?.defaultMilk) {
     milks.push(primaryDrink.defaultMilk);
   }

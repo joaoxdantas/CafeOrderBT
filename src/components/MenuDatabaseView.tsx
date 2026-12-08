@@ -164,7 +164,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                 setSyncedNotice(true);
                 window.setTimeout(() => setSyncedNotice(false), 2000);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1E4068] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#173354]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#C2410C]"
             >
               <Send className="h-3.5 w-3.5" />
               <span>{syncedNotice ? 'Menu Sent' : 'Sync Menu to Peer'}</span>
@@ -199,7 +199,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
       </div>
 
       {showExport && (
-        <div className="rounded-2xl border border-[#1E4068]/35 bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-[#EA580C]/35 bg-white p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-sm font-semibold text-[#1C1917]">
@@ -213,7 +213,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
               <button
                 type="button"
                 onClick={handleCopyExport}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#1E4068] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173354]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#C2410C]"
               >
                 {copiedExport ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedExport ? 'Copied' : 'Copy'}</span>
@@ -233,7 +233,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
             value={exportedJson}
             onFocus={(e) => e.currentTarget.select()}
             rows={8}
-            className="w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] p-3 font-mono text-xs text-[#1C1917] focus:border-[#1E4068] focus:outline-none"
+            className="w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] p-3 font-mono text-xs text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
           />
         </div>
       )}
@@ -243,7 +243,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
         ref={formRef}
         onSubmit={handleSubmit}
         className={`rounded-2xl border bg-white p-5 space-y-4 ${
-          editingId ? 'border-[#1E4068]' : 'border-[#E5DEC9]'
+          editingId ? 'border-[#EA580C]' : 'border-[#E5DEC9]'
         }`}
       >
         <div className="flex items-center justify-between gap-3">
@@ -279,7 +279,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="e.g. mg"
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 font-mono text-sm text-[#1C1917] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 font-mono text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -294,7 +294,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Cappuccino"
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -306,7 +306,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
               id="menu-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value as MenuCategory)}
-              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+              className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none"
             >
               <option value="drink">Drink / Recipe</option>
               <option value="milk">Milk</option>
@@ -338,7 +338,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                           setDefaultMilk('Full Cream');
                         }
                       }}
-                      className="h-4 w-4 rounded border-[#9C948A] accent-[#1E4068]"
+                      className="h-4 w-4 rounded border-[#9C948A] accent-[#EA580C]"
                     />
                     <span>No milk</span>
                   </label>
@@ -350,7 +350,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                   value={noMilk ? '' : defaultMilk}
                   onChange={(e) => setDefaultMilk(e.target.value)}
                   placeholder={noMilk ? 'No milk by default' : 'e.g. Full Cream'}
-                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#1E4068] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F3EFE6] disabled:text-[#9C948A]"
+                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F3EFE6] disabled:text-[#9C948A]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -363,7 +363,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                   value={recipe}
                   onChange={(e) => setRecipe(e.target.value)}
                   placeholder="e.g. Espresso shot, textured milk, cocoa dust"
-                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 text-sm text-[#1C1917] focus:border-[#EA580C] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -384,7 +384,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                 value={emoji}
                 onChange={(e) => setEmoji(e.target.value)}
                 placeholder="None"
-                className="min-h-[36px] w-20 rounded-lg border border-[#E5DEC9] bg-white px-2 text-center text-base text-[#1C1917] placeholder:text-xs placeholder:text-[#9C948A] focus:border-[#1E4068] focus:outline-none"
+                className="min-h-[36px] w-20 rounded-lg border border-[#E5DEC9] bg-white px-2 text-center text-base text-[#1C1917] placeholder:text-xs placeholder:text-[#9C948A] focus:border-[#EA580C] focus:outline-none"
               />
               {emoji && (
                 <button
@@ -408,7 +408,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                   aria-label={`Select emoji ${em}`}
                   className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border text-base transition-colors ${
                     selected
-                      ? 'border-[#1E4068] bg-[#1E4068]/10 ring-1 ring-[#1E4068]'
+                      ? 'border-[#EA580C] bg-[#EA580C]/10 ring-1 ring-[#EA580C]'
                       : 'border-[#E5DEC9] bg-white hover:bg-[#F3EFE6]'
                   }`}
                 >
@@ -435,7 +435,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
             )}
             <button
               type="submit"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#1E4068] px-4 py-2 text-xs font-semibold text-white hover:bg-[#173354] whitespace-nowrap"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C2410C] whitespace-nowrap"
             >
               {editingId ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
               <span>{editingId ? 'Update Item' : 'Save to Menu'}</span>
@@ -474,7 +474,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-2.5">
-                          <span className="font-mono text-xs font-semibold uppercase text-[#1E4068]">
+                          <span className="font-mono text-xs font-semibold uppercase text-[#EA580C]">
                             {item.code}
                           </span>
                           {item.emoji && (
@@ -511,7 +511,7 @@ export const MenuDatabaseView: React.FC<MenuDatabaseViewProps> = ({
                           aria-label={`Edit ${item.name}`}
                           className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg transition-colors ${
                             isBeingEdited
-                              ? 'bg-[#1E4068] text-white'
+                              ? 'bg-[#EA580C] text-white'
                               : 'text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
                           }`}
                         >

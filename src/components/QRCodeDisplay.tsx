@@ -84,7 +84,7 @@ export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#E5DEC9] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E4068] whitespace-nowrap shrink-0"
+        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#E5DEC9] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] whitespace-nowrap shrink-0"
       >
         {copied ? (
           <>

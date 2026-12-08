@@ -72,7 +72,7 @@ export const OrderKeyboard: React.FC<OrderKeyboardProps> = ({
   }, [canSend, onChange, onClear, onSend, value]);
 
   const keyBase =
-    'flex min-h-[50px] sm:min-h-[56px] items-center justify-center rounded-xl border border-[#D8CEBC] bg-[#FBF9F5] font-mono text-lg sm:text-xl font-bold text-[#1C1917] shadow-[0_2px_0_0_#E5DEC9] transition-all select-none hover:bg-[#F3EFE6] active:translate-y-[1px] active:bg-[#EAE3D5] active:shadow-none';
+    'flex min-h-[56px] sm:min-h-[64px] items-center justify-center rounded-xl border border-[#D8CEBC] bg-[#FBF9F5] font-mono text-xl sm:text-2xl font-extrabold text-[#1C1917] shadow-[0_2px_0_0_#E5DEC9] transition-all select-none hover:bg-[#F3EFE6] active:translate-y-[1px] active:bg-[#EAE3D5] active:shadow-none';
 
   return (
     <section
@@ -84,7 +84,7 @@ export const OrderKeyboard: React.FC<OrderKeyboardProps> = ({
         <span className="text-xs font-bold uppercase tracking-wider text-[#6B645C]">
           Code
         </span>
-        <span className="min-h-[28px] flex-1 text-center font-mono text-xl sm:text-2xl font-bold tracking-wider text-[#1E4068]">
+        <span className="min-h-[28px] flex-1 text-center font-mono text-xl sm:text-2xl font-bold tracking-wider text-[#EA580C]">
           {value ? value.toUpperCase() : <span className="text-[#B8B0A6]">—</span>}
         </span>
         <button
@@ -187,7 +187,7 @@ export const OrderKeyboard: React.FC<OrderKeyboardProps> = ({
           type="button"
           disabled={!canSend}
           onClick={onSend}
-          className="col-span-2 flex min-h-[50px] sm:min-h-[54px] items-center justify-center gap-1.5 rounded-xl bg-[#1E4068] px-3 text-sm sm:text-base font-bold text-white shadow-[0_2px_0_0_#122742] hover:bg-[#173354] active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+          className="col-span-2 flex min-h-[54px] sm:min-h-[60px] items-center justify-center gap-1.5 rounded-xl bg-[#EA580C] px-3 text-base sm:text-lg font-extrabold text-white shadow-[0_2px_0_0_#9A3412] hover:bg-[#C2410C] active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
         >
           <CornerDownLeft className="h-4 w-4" />
           <span>Send</span>

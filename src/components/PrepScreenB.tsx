@@ -120,6 +120,7 @@ interface AcronymToken {
 
 function getSizeAcronym(sizeName: string, menuEntries: MenuEntry[]): string {
   const s = sizeName.trim().toLowerCase();
+  if (s.includes('piccolo') || s === 'p' || s === 'pic') return 'PIC';
   if (s.includes('small') || s === 's' || s === 'sm') return 'S';
   if (s.includes('medium') || s.includes('regular') || s === 'm' || s === 'med') return 'M';
   if (s.includes('large') || s === 'l' || s === 'lg') return 'L';
@@ -337,6 +338,9 @@ function getCoffeeSizeBucket(
     primary === 'med'
   ) {
     return { key: 'medium', shots: 2 };
+  }
+  if (primary.includes('piccolo') || primary === 'p' || primary === 'pic') {
+    return { key: 'small', shots: 1 };
   }
   return { key: 'small', shots: 1 };
 }
@@ -594,7 +598,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             aria-label="Exit full screen"
             className="inline-flex min-h-[46px] min-w-[46px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-[#E5DEC9] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F3EFE6] short:min-h-[38px] short:min-w-[38px] short:px-2.5"
           >
-            <Minimize2 className="h-5 w-5 text-[#1E4068] short:h-4 short:w-4" />
+            <Minimize2 className="h-5 w-5 text-[#EA580C] short:h-4 short:w-4" />
             <span className="hidden sm:inline">Exit</span>
           </button>
         </div>
@@ -655,7 +659,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           {order.customerName && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="truncate font-bold text-[#1E4068]">
+                              <span className="truncate font-bold text-[#EA580C]">
                                 {order.customerName}
                               </span>
                             </>
@@ -775,7 +779,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                 <button
                   type="button"
                   onClick={onOpenPairing}
-                  className="font-medium text-[#1E4068] underline underline-offset-2"
+                  className="font-medium text-[#EA580C] underline underline-offset-2"
                 >
                   Pair Screen A
                 </button>
@@ -819,7 +823,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             onClick={() => setShowRecipes((prev) => !prev)}
             className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
               showRecipes
-                ? 'border-[#1E4068] bg-[#1E4068] text-white'
+                ? 'border-[#EA580C] bg-[#EA580C] text-white'
                 : 'border-[#E5DEC9] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
             }`}
           >
@@ -831,7 +835,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             onClick={onScanOrderQR}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1C1917] hover:bg-[#F3EFE6]"
           >
-            <ScanLine className="h-4 w-4 text-[#1E4068]" />
+            <ScanLine className="h-4 w-4 text-[#EA580C]" />
             <span>Scan QR</span>
           </button>
 
@@ -839,7 +843,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             type="button"
             onClick={enterFullScreen}
             aria-label="Full screen queue"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1E4068] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#173354]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#C2410C]"
           >
             <Maximize2 className="h-4 w-4" />
             <span>Full Screen</span>
@@ -852,7 +856,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
             className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#E5DEC9] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE6]"
           >
             {soundEnabled ? (
-              <Bell className="h-4 w-4 text-[#1E4068]" />
+              <Bell className="h-4 w-4 text-[#EA580C]" />
             ) : (
               <BellOff className="h-4 w-4 text-[#9C948A]" />
             )}
@@ -993,7 +997,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           {order.customerName && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="truncate font-bold text-[#1E4068]">
+                              <span className="truncate font-bold text-[#EA580C]">
                                 {order.customerName}
                               </span>
                             </>
@@ -1125,7 +1129,7 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       {order.customerName && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="truncate font-bold text-[#1E4068]">
+                          <span className="truncate font-bold text-[#EA580C]">
                             {order.customerName}
                           </span>
                         </>

@@ -85,7 +85,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
             value={deviceName}
             onChange={(e) => onChangeDeviceName(e.target.value)}
             placeholder="e.g. Counter Phone"
-            className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-white px-3.5 py-2 text-sm text-[#1C1917] focus:border-[#1E4068] focus:outline-none"
+            className="mt-1 min-h-[42px] w-full rounded-xl border border-[#E5DEC9] bg-white px-3.5 py-2 text-sm text-[#1C1917] focus:border-[#EA580C] focus:outline-none"
           />
         </div>
 
@@ -115,7 +115,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] flex-1 rounded-xl bg-[#1E4068] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173354]"
+                className="min-h-[44px] flex-1 rounded-xl bg-[#EA580C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#C2410C]"
               >
                 Done
               </button>
@@ -180,7 +180,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => void onStartHost()}
-                        className="font-medium text-[#1E4068] underline underline-offset-2"
+                        className="font-medium text-[#EA580C] underline underline-offset-2"
                       >
                         Refresh
                       </button>
@@ -189,7 +189,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowHostScanner(true)}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#1E4068] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173354]"
+                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#C2410C]"
                     >
                       <ScanLine className="h-4 w-4" />
                       <span>2. Scan Reply QR Back</span>
@@ -204,7 +204,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowHostScanner(false)}
-                        className="font-medium text-[#1E4068] underline underline-offset-2"
+                        className="font-medium text-[#EA580C] underline underline-offset-2"
                       >
                         Back
                       </button>
@@ -221,7 +221,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => void onStartHost()}
-                    className="min-h-[44px] w-full rounded-xl bg-[#1E4068] px-4 py-2.5 text-sm font-semibold text-white"
+                    className="min-h-[44px] w-full rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-white"
                   >
                     Generate Pairing QR
                   </button>
@@ -238,7 +238,7 @@ export const PairingModal: React.FC<PairingModalProps> = ({
                       <button
                         type="button"
                         onClick={onDisconnect}
-                        className="font-medium text-[#1E4068] underline underline-offset-2"
+                        className="font-medium text-[#EA580C] underline underline-offset-2"
                       >
                         Rescan
                       </button>

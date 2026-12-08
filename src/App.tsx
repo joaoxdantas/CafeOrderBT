@@ -375,7 +375,7 @@ export default function App() {
               onClick={() => handleSelectRole('order')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
                 role === 'order'
-                  ? 'border-b-2 border-[#1E4068] font-semibold text-[#1C1917]'
+                  ? 'border-b-2 border-[#EA580C] font-semibold text-[#1C1917]'
                   : 'text-[#6B645C] hover:text-[#1C1917]'
               }`}
             >
@@ -386,7 +386,7 @@ export default function App() {
               onClick={() => handleSelectRole('prep')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                 role === 'prep'
-                  ? 'border-b-2 border-[#1E4068] font-semibold text-[#1C1917]'
+                  ? 'border-b-2 border-[#EA580C] font-semibold text-[#1C1917]'
                   : 'text-[#6B645C] hover:text-[#1C1917]'
               }`}
             >
@@ -397,7 +397,7 @@ export default function App() {
               onClick={() => handleSelectRole('menu')}
               className={`py-1 transition-colors whitespace-nowrap shrink-0 ${
                 role === 'menu'
-                  ? 'border-b-2 border-[#1E4068] font-semibold text-[#1C1917]'
+                  ? 'border-b-2 border-[#EA580C] font-semibold text-[#1C1917]'
                   : 'text-[#6B645C] hover:text-[#1C1917]'
               }`}
             >
@@ -412,7 +412,7 @@ export default function App() {
               className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isPeerConnected
                   ? 'border border-[#2A6243]/35 bg-[#2A6243]/10 text-[#2A6243] hover:bg-[#2A6243]/15'
-                  : 'bg-[#1E4068] text-white hover:bg-[#173354]'
+                  : 'bg-[#EA580C] text-white hover:bg-[#C2410C]'
               }`}
             >
               {isPeerConnected ? (
@@ -435,10 +435,10 @@ export default function App() {
 
       {/* Incoming Order Arrival Toast */}
       {arrivalToast && (
-        <div className="fixed right-4 top-16 z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-[#1E4068] bg-white p-3.5 shadow-lg">
+        <div className="fixed right-4 top-16 z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-[#EA580C] bg-white p-3.5 shadow-lg">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#1E4068]">
+              <p className="text-xs font-semibold text-[#EA580C]">
                 New order from {arrivalToast.sender}
               </p>
               <p className="mt-0.5 truncate text-sm font-semibold text-[#1C1917]">
@@ -541,7 +541,7 @@ export default function App() {
             type="button"
             onClick={() => handleSelectRole('order')}
             className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
-              role === 'order' ? 'text-[#1E4068]' : 'text-[#6B645C]'
+              role === 'order' ? 'text-[#EA580C]' : 'text-[#6B645C]'
             }`}
           >
             <Keyboard className="h-5 w-5" />
@@ -552,7 +552,7 @@ export default function App() {
             type="button"
             onClick={() => handleSelectRole('prep')}
             className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold tabular-nums ${
-              role === 'prep' ? 'text-[#1E4068]' : 'text-[#6B645C]'
+              role === 'prep' ? 'text-[#EA580C]' : 'text-[#6B645C]'
             }`}
           >
             <ClipboardList className="h-5 w-5" />
@@ -563,7 +563,7 @@ export default function App() {
             type="button"
             onClick={() => handleSelectRole('menu')}
             className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
-              role === 'menu' ? 'text-[#1E4068]' : 'text-[#6B645C]'
+              role === 'menu' ? 'text-[#EA580C]' : 'text-[#6B645C]'
             }`}
           >
             <BookOpen className="h-5 w-5" />

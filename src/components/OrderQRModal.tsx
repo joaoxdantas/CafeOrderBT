@@ -53,9 +53,9 @@ export const OrderQRModal: React.FC<OrderQRModalProps> = ({
         <div className="flex items-start justify-between gap-3 border-b border-[#E5DEC9] pb-3.5">
           <div className="flex items-center gap-2">
             {mode === 'share' ? (
-              <QrCode className="h-5 w-5 text-[#1E4068]" />
+              <QrCode className="h-5 w-5 text-[#EA580C]" />
             ) : (
-              <ScanLine className="h-5 w-5 text-[#1E4068]" />
+              <ScanLine className="h-5 w-5 text-[#EA580C]" />
             )}
             <h2 className="font-display text-lg font-semibold text-[#1C1917]">
               {mode === 'share' ? 'Direct Order QR' : 'Scan Order QR'}

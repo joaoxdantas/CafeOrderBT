@@ -232,6 +232,29 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
     resetBuilder();
   };
 
+  const handleSelectSize = (entry: MenuEntry) => {
+    const isDeselecting = selectedSizeId === entry.id;
+    const isPiccolo = entry.name.trim().toLowerCase() === 'piccolo';
+    const latteEntry = drinkEntries.find(
+      (d) => d.name.trim().toLowerCase() === 'latte'
+    );
+
+    onChangeDraft((prev) => {
+      if (isDeselecting) {
+        return { ...prev, selectedSizeId: null };
+      }
+      const nextDrinkId =
+        isPiccolo && !prev.selectedDrinkId && latteEntry
+          ? latteEntry.id
+          : prev.selectedDrinkId;
+      return {
+        ...prev,
+        selectedSizeId: entry.id,
+        selectedDrinkId: nextDrinkId,
+      };
+    });
+  };
+
   const handleSelectMilk = (milkName: string) => {
     const isSameAsActive =
       effectiveMilkName.trim().toLowerCase() === milkName.trim().toLowerCase();
@@ -267,15 +290,15 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
   const latestSent = recentOrders.slice(0, 3);
 
   const columnCardClass =
-    'flex flex-col rounded-2xl border border-[#E5DEC9] bg-white p-2.5 lg:p-3';
+    'flex h-full flex-col rounded-2xl border border-[#E5DEC9] bg-white p-2.5 lg:p-3';
   const columnTitleClass =
-    'mb-1.5 border-b border-[#E5DEC9] pb-1 text-center text-xs font-bold uppercase tracking-wider text-[#6B645C]';
+    'mb-1.5 border-b border-[#E5DEC9] pb-1 text-center text-xs font-bold uppercase tracking-wider text-[#6B645C] shrink-0';
   const optionBtnBase =
-    'flex min-h-[44px] w-full items-center gap-1.5 rounded-xl border px-2 py-1.5 text-sm lg:text-[15px] font-bold leading-tight transition-colors select-none';
+    'flex min-h-[46px] w-full items-center gap-1.5 rounded-xl border px-2.5 py-2 text-base lg:text-[17px] xl:text-lg font-extrabold leading-tight transition-colors select-none';
   const optionBtnInactive =
     'border-[#E5DEC9] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#F3EFE6]';
   const optionBtnActive =
-    'border-[#1E4068] bg-[#1E4068] text-white shadow-xs';
+    'border-[#EA580C] bg-[#EA580C] text-white shadow-xs';
 
   return (
     <div className="mx-auto flex w-full flex-col gap-2.5 sm:gap-3">
@@ -296,7 +319,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
               <button
                 type="button"
                 onClick={onOpenPairing}
-                className="font-semibold text-[#1E4068] underline underline-offset-2"
+                className="font-semibold text-[#EA580C] underline underline-offset-2"
               >
                 Pair Screen B
               </button>
@@ -325,7 +348,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                 }}
                 aria-label="Customer name (optional)"
                 placeholder="Customer name (optional)"
-                className="min-h-[40px] flex-1 rounded-xl border border-[#1E4068]/35 bg-[#FBF9F5] px-3.5 text-center text-sm sm:text-base font-medium text-[#1C1917] placeholder:text-[#9C948A] focus:border-[#1E4068] focus:bg-white focus:outline-none"
+                className="min-h-[40px] flex-1 rounded-xl border border-[#EA580C]/40 bg-[#FBF9F5] px-3.5 text-center text-sm sm:text-base font-medium text-[#1C1917] placeholder:text-[#9C948A] focus:border-[#EA580C] focus:bg-white focus:outline-none"
               />
               {customerName.length > 0 && (
                 <button
@@ -392,7 +415,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
           {builtOrder.decodedTitle ? (
             <>
               {customerName.trim() && (
-                <span className="text-sm font-bold text-[#1E4068]">
+                <span className="text-sm font-bold text-[#EA580C]">
                   {customerName.trim()}:
                 </span>
               )}
@@ -431,7 +454,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         type="button"
         disabled={!canSend}
         onClick={handleSend}
-        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1E4068] px-6 py-3 text-base sm:text-lg font-bold text-white shadow-[0_3px_0_0_#122742] transition-all hover:bg-[#173354] active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex min-h-[54px] sm:min-h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#EA580C] px-6 py-3 text-lg sm:text-xl font-extrabold text-white shadow-[0_3px_0_0_#9A3412] transition-all hover:bg-[#C2410C] active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Send className="h-5 w-5 shrink-0" />
         <span className="truncate">
@@ -451,13 +474,13 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         /* Order Button Columns (Landscape iPad Proportional 5-Group Grid) */
         <section
           aria-label="Order option columns"
-          className="grid grid-cols-2 gap-2.5 md:grid-cols-[2.7fr_3.6fr_1.7fr_2fr_2fr] items-stretch"
+          className="grid grid-cols-2 gap-2.5 md:min-h-[clamp(440px,calc(100dvh-252px),640px)] md:grid-cols-[2.8fr_3.6fr_1.6fr_2fr_2fr] items-stretch"
         >
         {/* Column 1: Size + Milk below Size */}
         <div className={`${columnCardClass} col-span-1 order-1 md:order-1`}>
-          <div>
+          <div className="flex flex-col">
             <h2 className={columnTitleClass}>Size</h2>
-            <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-2 auto-rows-fr gap-1.5">
               {sizeEntries.map((entry) => {
                 const active = selectedSizeId === entry.id;
                 return (
@@ -465,13 +488,8 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                     key={entry.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() =>
-                      onChangeDraft((prev) => ({
-                        ...prev,
-                        selectedSizeId: prev.selectedSizeId === entry.id ? null : entry.id,
-                      }))
-                    }
-                    className={`${optionBtnBase} min-h-[42px] justify-center text-center ${
+                    onClick={() => handleSelectSize(entry)}
+                    className={`${optionBtnBase} min-h-[54px] lg:min-h-[60px] justify-center text-center text-base lg:text-lg xl:text-xl ${
                       active ? optionBtnActive : optionBtnInactive
                     }`}
                   >
@@ -482,9 +500,9 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
             </div>
           </div>
 
-          <div className="mt-2.5">
+          <div className="mt-2.5 flex min-h-0 flex-1 flex-col">
             <h2 className={columnTitleClass}>Milk</h2>
-            <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-2">
+            <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1.5 lg:grid-cols-2">
               {milkEntries.map((entry) => {
                 const active =
                   effectiveMilkName.trim().toLowerCase() === entry.name.trim().toLowerCase();
@@ -495,14 +513,14 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectMilk(entry.name)}
-                    className={`${optionBtnBase} text-left text-xs lg:text-[13px] xl:text-sm ${
+                    className={`${optionBtnBase} min-h-[48px] text-left text-sm lg:text-[15px] xl:text-base ${
                       active ? optionBtnActive : optionBtnInactive
                     }`}
                   >
                     {swatch && (
                       <span
                         aria-hidden="true"
-                        className={`h-2.5 w-2.5 shrink-0 rounded-xs ${swatch} ${
+                        className={`h-3 w-3 shrink-0 rounded-xs ${swatch} ${
                           active ? 'ring-1 ring-white/80' : ''
                         }`}
                       />
@@ -516,7 +534,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                 type="button"
                 aria-pressed={milkState.mode === 'none'}
                 onClick={handleToggleNoMilk}
-                className={`${optionBtnBase} min-h-[40px] justify-center text-center lg:col-span-2 ${
+                className={`${optionBtnBase} min-h-[46px] justify-center text-center text-sm lg:text-base lg:col-span-2 ${
                   milkState.mode === 'none'
                     ? 'border-[#1C1917] bg-[#1C1917] text-white'
                     : 'border-dashed border-[#D8CEBC] bg-[#FBF9F5] text-[#6B645C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
@@ -531,7 +549,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         {/* Columns 2-3: Drinks in Two Columns */}
         <div className={`${columnCardClass} col-span-2 order-3 md:col-span-1 md:order-2`}>
           <h2 className={columnTitleClass}>Drink</h2>
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid flex-1 grid-cols-2 auto-rows-fr gap-2">
             {drinkEntries.map((entry) => {
               const active = selectedDrinkId === entry.id;
               return (
@@ -545,7 +563,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                       selectedDrinkId: prev.selectedDrinkId === entry.id ? null : entry.id,
                     }))
                   }
-                  className={`${optionBtnBase} min-h-[44px] lg:min-h-[46px] justify-center text-center ${
+                  className={`${optionBtnBase} min-h-[54px] justify-center text-center text-base lg:text-lg xl:text-[19px] ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
                 >
@@ -558,9 +576,9 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
 
         {/* Column 4: Sugar + Sweetener below Sugar (max 3) */}
         <div className={`${columnCardClass} col-span-1 order-2 md:order-3`}>
-          <div>
+          <div className="flex min-h-0 flex-1 flex-col">
             <h2 className={columnTitleClass}>Sugar</h2>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid flex-1 grid-cols-2 auto-rows-fr gap-1.5">
               {SUGAR_OPTIONS.map((opt) => {
                 const active = selectedSugarKey === opt.key;
                 return (
@@ -574,7 +592,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                         selectedSugarKey: prev.selectedSugarKey === opt.key ? null : opt.key,
                       }))
                     }
-                    className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-lg font-extrabold ${
+                    className={`${optionBtnBase} min-h-[52px] justify-center text-center text-xl lg:text-2xl font-extrabold ${
                       active ? optionBtnActive : optionBtnInactive
                     }`}
                   >
@@ -585,9 +603,9 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
             </div>
           </div>
 
-          <div className="mt-3">
+          <div className="mt-2.5 flex min-h-0 flex-1 flex-col">
             <h2 className={columnTitleClass}>Sweetener</h2>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid flex-1 grid-cols-2 auto-rows-fr gap-1.5">
               {SWEETENER_OPTIONS.map((opt) => {
                 const active = selectedSweetenerKey === opt.key;
                 return (
@@ -602,7 +620,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                           prev.selectedSweetenerKey === opt.key ? null : opt.key,
                       }))
                     }
-                    className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-lg font-extrabold ${
+                    className={`${optionBtnBase} min-h-[52px] justify-center text-center text-xl lg:text-2xl font-extrabold ${
                       active ? optionBtnActive : optionBtnInactive
                     }`}
                   >
@@ -617,7 +635,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         {/* Column 5: Syrup */}
         <div className={`${columnCardClass} col-span-1 order-4 md:order-4`}>
           <h2 className={columnTitleClass}>Syrup</h2>
-          <div className="flex flex-col gap-1.5">
+          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-2">
             {syrupEntries.map((entry) => {
               const active = selectedSyrupIds.includes(entry.id);
               return (
@@ -626,12 +644,12 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleMultiField('selectedSyrupIds', entry.id)}
-                  className={`${optionBtnBase} min-h-[46px] justify-center text-center ${
+                  className={`${optionBtnBase} min-h-[54px] justify-center text-center text-base lg:text-lg xl:text-xl ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
                 >
                   {entry.emoji && (
-                    <span aria-hidden="true" className="text-base lg:text-lg leading-none">
+                    <span aria-hidden="true" className="text-xl lg:text-2xl leading-none">
                       {entry.emoji}
                     </span>
                   )}
@@ -645,7 +663,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         {/* Column 6: Modifiers */}
         <div className={`${columnCardClass} col-span-1 order-5 md:order-5`}>
           <h2 className={columnTitleClass}>Modifiers</h2>
-          <div className="flex flex-col gap-1.5">
+          <div className="grid flex-1 grid-cols-1 auto-rows-fr gap-1.5">
             {modifierEntries.map((entry) => {
               const active = selectedModifierIds.includes(entry.id);
               return (
@@ -654,12 +672,12 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleMultiField('selectedModifierIds', entry.id)}
-                  className={`${optionBtnBase} min-h-[46px] justify-center text-center ${
+                  className={`${optionBtnBase} min-h-[48px] justify-center text-center text-base lg:text-[17px] xl:text-lg ${
                     active ? optionBtnActive : optionBtnInactive
                   }`}
                 >
                   {entry.emoji && (
-                    <span aria-hidden="true" className="text-base lg:text-lg leading-none">
+                    <span aria-hidden="true" className="text-lg lg:text-xl leading-none">
                       {entry.emoji}
                     </span>
                   )}
@@ -688,7 +706,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
                       #{String(order.orderNumber).padStart(2, '0')}
                     </span>
                     {order.customerName && (
-                      <span className="mr-1.5 font-semibold text-[#1E4068]">
+                      <span className="mr-1.5 font-semibold text-[#EA580C]">
                         {order.customerName} ·
                       </span>
                     )}

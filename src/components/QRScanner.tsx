@@ -180,12 +180,12 @@ export const QRScanner: React.FC<QRScannerProps> = ({
           value={manualInput}
           onChange={(e) => setManualInput(e.target.value)}
           placeholder={placeholder}
-          className="min-h-[44px] flex-1 rounded-xl border border-[#E5DEC9] bg-white px-3.5 py-2 font-mono text-xs text-[#1C1917] placeholder:font-sans placeholder:text-[#9C948A] focus:border-[#1E4068] focus:outline-none"
+          className="min-h-[44px] flex-1 rounded-xl border border-[#E5DEC9] bg-white px-3.5 py-2 font-mono text-xs text-[#1C1917] placeholder:font-sans placeholder:text-[#9C948A] focus:border-[#EA580C] focus:outline-none"
         />
         <button
           type="submit"
           disabled={!manualInput.trim()}
-          className="min-h-[44px] rounded-xl bg-[#1E4068] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#173354] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
+          className="min-h-[44px] rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
         >
           {submitLabel}
         </button>

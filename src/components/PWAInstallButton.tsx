@@ -17,7 +17,7 @@ export const PWAInstallButton: React.FC = () => {
         onClick={() => {
           void install();
         }}
-        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#1E4068]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#1E4068] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0"
+        className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#EA580C]/25 bg-white px-3.5 py-2 text-xs font-semibold text-[#EA580C] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0"
       >
         <Download className="h-3.5 w-3.5" />
         <span>Install Offline App</span>
@@ -33,7 +33,7 @@ export const PWAInstallButton: React.FC = () => {
           onClick={() => setShowIOSGuide(true)}
           className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border border-[#E5DEC9] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] whitespace-nowrap shrink-0"
         >
-          <Share className="h-3.5 w-3.5 text-[#1E4068]" />
+          <Share className="h-3.5 w-3.5 text-[#EA580C]" />
           <span>Install on iOS</span>
         </button>
 
@@ -71,7 +71,7 @@ export const PWAInstallButton: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 min-h-[44px] w-full rounded-xl bg-[#1E4068] py-2 text-sm font-semibold text-white hover:bg-[#173354]"
+                className="mt-5 min-h-[44px] w-full rounded-xl bg-[#EA580C] py-2 text-sm font-semibold text-white hover:bg-[#C2410C]"
               >
                 Got It
               </button>

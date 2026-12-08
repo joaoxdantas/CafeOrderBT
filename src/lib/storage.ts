@@ -284,6 +284,60 @@ export async function getMenuEntries(): Promise<MenuEntry[]> {
         }
       }
 
+      const piccoloMigrated = await new Promise<boolean>((resolve) => {
+        try {
+          const tx = db.transaction(META_STORE, 'readonly');
+          const req = tx.objectStore(META_STORE).get('piccolo_as_size_v1');
+          req.onsuccess = () => resolve(Boolean(req.result?.value));
+          req.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+
+      if (!piccoloMigrated) {
+        const hasPiccolo = current.some(
+          (m) => m.name.trim().toLowerCase() === 'piccolo'
+        );
+        if (hasPiccolo) {
+          current = current.map((m) => {
+            if (m.name.trim().toLowerCase() === 'piccolo' && m.category !== 'size') {
+              changed = true;
+              return {
+                ...m,
+                category: 'size',
+                defaultMilk: undefined,
+                recipe: undefined,
+                createdAt: 3.5,
+              };
+            }
+            return m;
+          });
+        } else {
+          current = [
+            ...current,
+            {
+              id: 'size-pic',
+              code: 'p',
+              name: 'Piccolo',
+              category: 'size',
+              createdAt: 3.5,
+            },
+          ];
+          changed = true;
+        }
+        try {
+          await new Promise<void>((resolve) => {
+            const tx = db.transaction(META_STORE, 'readwrite');
+            tx.objectStore(META_STORE).put({ key: 'piccolo_as_size_v1', value: true });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch {
+          // Ignore meta write error
+        }
+      }
+
       if (changed) {
         await replaceMenuEntries(current);
       }
