@@ -417,11 +417,8 @@ export function decodeOrderShorthand(
     else if (part.kind === 'unknown') unknownTokens.push(part.text);
   }
 
-  // Piccolo is a size that normally defaults to Latte
-  if (
-    drinks.length === 0 &&
-    sizes.some((s) => s.trim().toLowerCase() === 'piccolo')
-  ) {
+  // Any size selected without an explicit drink defaults to Latte (Full Cream via defaultMilk)
+  if (drinks.length === 0 && sizes.length > 0) {
     const latteEntry = menuEntries.find(
       (e) => e.category === 'drink' && e.name.trim().toLowerCase() === 'latte'
     );

@@ -234,7 +234,6 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
 
   const handleSelectSize = (entry: MenuEntry) => {
     const isDeselecting = selectedSizeId === entry.id;
-    const isPiccolo = entry.name.trim().toLowerCase() === 'piccolo';
     const latteEntry = drinkEntries.find(
       (d) => d.name.trim().toLowerCase() === 'latte'
     );
@@ -244,7 +243,7 @@ export const OrderScreenA: React.FC<OrderScreenAProps> = ({
         return { ...prev, selectedSizeId: null };
       }
       const nextDrinkId =
-        isPiccolo && !prev.selectedDrinkId && latteEntry
+        !prev.selectedDrinkId && latteEntry
           ? latteEntry.id
           : prev.selectedDrinkId;
       return {
