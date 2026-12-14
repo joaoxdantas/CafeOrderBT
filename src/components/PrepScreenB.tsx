@@ -319,10 +319,11 @@ function isCoffeeDrink(drinkName: string, menuEntries: MenuEntry[]): boolean {
   return true;
 }
 
-interface CoffeeSizeSummaryItem {
-  key: 'small' | 'medium' | 'large';
-  cupCount: 1 | 2 | 3;
-  name: string;
+interface CoffeeShotSequenceItem {
+  shots: number;
+  cupCount: number;
+  isHalf: boolean;
+  label: string;
   count: number;
 }
 
@@ -357,22 +358,25 @@ function isExtraShotModifier(label: string): boolean {
   );
 }
 
+function formatShotTierLabel(shots: number): string {
+  if (shots === 0.5) return 'Half-shot coffee';
+  if (shots === 1) return 'Single (1-shot) coffee';
+  if (shots === 2) return 'Double (2-shot) coffee';
+  if (shots === 3) return 'Triple (3-shot) coffee';
+  if (shots === 4) return 'Quad (4-shot) coffee';
+  return `${shots}-shot coffee`;
+}
+
 function computePrepAid(
   queuedOrders: OrderTicket[],
   menuEntries: MenuEntry[]
 ): {
   milks: MilkSummaryItem[];
-  coffeeSizes: CoffeeSizeSummaryItem[];
-  extraShots: number;
+  coffeeShots: CoffeeShotSequenceItem[];
   totalShots: number;
 } {
   const milkMap = new Map<string, { item: MilkSummaryItem; order: number }>();
-  const sizeCounts: Record<'small' | 'medium' | 'large', number> = {
-    small: 0,
-    medium: 0,
-    large: 0,
-  };
-  let extraShots = 0;
+  const coffeeShots: CoffeeShotSequenceItem[] = [];
   let totalShots = 0;
 
   for (const order of queuedOrders) {
@@ -399,9 +403,6 @@ function computePrepAid(
 
     const sizeBucket = getCoffeeSizeBucket(parts.sizes);
     const coffeeCount = parts.drinks.filter((d) => isCoffeeDrink(d, menuEntries)).length;
-    if (coffeeCount > 0) {
-      sizeCounts[sizeBucket.key] += coffeeCount;
-    }
 
     let orderShots = coffeeCount * sizeBucket.shots;
 
@@ -413,30 +414,33 @@ function computePrepAid(
     }
 
     const orderExtraShots = parts.modifiers.filter(isExtraShotModifier).length;
-    extraShots += orderExtraShots;
     orderShots += orderExtraShots;
 
     totalShots += orderShots;
+
+    if (orderShots > 0) {
+      const unitCount = Math.max(1, coffeeCount);
+      const shotsPerUnit = coffeeCount > 1 ? orderShots / coffeeCount : orderShots;
+      const last = coffeeShots[coffeeShots.length - 1];
+      if (last && last.shots === shotsPerUnit) {
+        last.count += unitCount;
+      } else {
+        coffeeShots.push({
+          shots: shotsPerUnit,
+          cupCount: Math.max(1, Math.round(shotsPerUnit)),
+          isHalf: shotsPerUnit === 0.5,
+          label: formatShotTierLabel(shotsPerUnit),
+          count: unitCount,
+        });
+      }
+    }
   }
 
   const milks = Array.from(milkMap.values())
     .sort((a, b) => a.order - b.order)
     .map((entry) => entry.item);
 
-  const coffeeSizeMeta: Array<Omit<CoffeeSizeSummaryItem, 'count'>> = [
-    { key: 'small', cupCount: 1, name: 'Small / 1-shot coffee' },
-    { key: 'medium', cupCount: 2, name: 'Medium coffee' },
-    { key: 'large', cupCount: 3, name: 'Large coffee' },
-  ];
-
-  const coffeeSizes: CoffeeSizeSummaryItem[] = coffeeSizeMeta
-    .filter((meta) => sizeCounts[meta.key] > 0)
-    .map((meta) => ({
-      ...meta,
-      count: sizeCounts[meta.key],
-    }));
-
-  return { milks, coffeeSizes, extraShots, totalShots };
+  return { milks, coffeeShots, totalShots };
 }
 
 export const PrepScreenB: React.FC<PrepScreenBProps> = ({
@@ -542,40 +546,31 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                 />
 
                 <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-                  {prepAid.coffeeSizes.map((item) => (
+                  {prepAid.coffeeShots.map((item, idx) => (
                     <div
-                      key={item.key}
+                      key={`${item.shots}-${idx}`}
                       className="inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2 py-0.5 sm:px-3 sm:py-1 text-[#1C1917] short:min-h-[28px] short:px-2 short:py-0.5"
-                      title={`${item.count} ${item.name}`}
-                      aria-label={`${item.count} ${item.name}`}
+                      title={`${item.count} × ${item.label}`}
+                      aria-label={`${item.count} × ${item.label}`}
                     >
                       <span className="font-sans text-sm sm:text-lg font-extrabold tabular-nums leading-none short:text-sm">
                         {item.count}
                       </span>
                       <span className="inline-flex items-center -space-x-0.5">
-                        {Array.from({ length: item.cupCount }).map((_, idx) => (
+                        {Array.from({ length: item.cupCount }).map((_, cupIdx) => (
                           <CoffeeCupGraphic
-                            key={`${item.key}-fs-cup-${idx}`}
+                            key={`${item.shots}-${idx}-fs-cup-${cupIdx}`}
                             className="h-4 w-4 sm:h-6 sm:w-6 short:h-4 short:w-4"
                           />
                         ))}
                       </span>
+                      {item.isHalf && (
+                        <span className="font-sans text-[11px] font-bold leading-none text-[#6B645C]">
+                          ½
+                        </span>
+                      )}
                     </div>
                   ))}
-
-                  {prepAid.extraShots > 0 && (
-                    <span
-                      className="inline-flex min-h-[34px] sm:min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2 py-0.5 sm:px-2.5 sm:py-1 font-sans text-sm sm:text-base font-extrabold tabular-nums text-[#1C1917] short:min-h-[28px] short:px-2 short:text-xs"
-                      title={`${prepAid.extraShots} strong / extra ${
-                        prepAid.extraShots === 1 ? 'shot' : 'shots'
-                      }`}
-                    >
-                      <span>+{prepAid.extraShots}</span>
-                      <span aria-hidden="true" className="text-xs sm:text-sm leading-none">
-                        ⚡
-                      </span>
-                    </span>
-                  )}
 
                   <span
                     className="inline-flex min-h-[34px] sm:min-h-[38px] items-center rounded-lg border border-[#1C1917]/20 bg-[#F3EFE6] px-2.5 py-0.5 sm:px-3 sm:py-1 font-sans text-sm sm:text-lg font-extrabold tabular-nums leading-none text-[#1C1917] short:min-h-[28px] short:px-2 short:text-sm"
@@ -890,38 +885,31 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
           <span className="h-7 w-px bg-[#E5DEC9]" aria-hidden="true" />
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {prepAid.coffeeSizes.map((item) => (
+            {prepAid.coffeeShots.map((item, idx) => (
               <div
-                key={item.key}
+                key={`${item.shots}-${idx}`}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-3 py-1 text-[#1C1917]"
-                title={`${item.count} ${item.name}`}
-                aria-label={`${item.count} ${item.name}`}
+                title={`${item.count} × ${item.label}`}
+                aria-label={`${item.count} × ${item.label}`}
               >
                 <span className="font-sans text-base sm:text-lg font-extrabold tabular-nums leading-none">
                   {item.count}
                 </span>
                 <span className="inline-flex items-center -space-x-0.5">
-                  {Array.from({ length: item.cupCount }).map((_, idx) => (
+                  {Array.from({ length: item.cupCount }).map((_, cupIdx) => (
                     <CoffeeCupGraphic
-                      key={`${item.key}-cup-${idx}`}
+                      key={`${item.shots}-${idx}-cup-${cupIdx}`}
                       className="h-5 w-5 sm:h-6 sm:w-6"
                     />
                   ))}
                 </span>
+                {item.isHalf && (
+                  <span className="font-sans text-xs font-bold leading-none text-[#6B645C]">
+                    ½
+                  </span>
+                )}
               </div>
             ))}
-
-            {prepAid.extraShots > 0 && (
-              <span
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FBF9F5] px-2.5 py-1 font-sans text-base font-extrabold tabular-nums text-[#1C1917]"
-                title={`${prepAid.extraShots} strong / extra ${prepAid.extraShots === 1 ? 'shot' : 'shots'}`}
-              >
-                <span>+{prepAid.extraShots}</span>
-                <span aria-hidden="true" className="text-sm leading-none">
-                  ⚡
-                </span>
-              </span>
-            )}
 
             <span
               className="inline-flex min-h-[38px] items-center rounded-lg border border-[#1C1917]/20 bg-[#F3EFE6] px-3 py-1 font-sans text-base sm:text-lg font-extrabold tabular-nums leading-none text-[#1C1917]"
