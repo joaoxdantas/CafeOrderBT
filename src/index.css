@@ -53,6 +53,19 @@
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
+@keyframes modifierSlowBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-modifier-blink {
+  animation: modifierSlowBlink 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

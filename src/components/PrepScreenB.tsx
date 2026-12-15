@@ -116,6 +116,38 @@ function resolveOrderParts(order: OrderTicket, menuEntries: MenuEntry[]): OrderP
 interface AcronymToken {
   text: string;
   colorClass: string;
+  blink?: boolean;
+}
+
+interface ExtraVisualStyle {
+  boxClass: string;
+  titleTextClass: string;
+}
+
+function getExtraVisualStyle(label: string): ExtraVisualStyle {
+  const m = label.trim().toLowerCase();
+  if (m.includes('decaf')) {
+    return {
+      boxClass: 'border-[#7C3AED] bg-[#EDE9FE] text-[#5B21B6]',
+      titleTextClass: 'text-[#7C3AED]',
+    };
+  }
+  if (m.includes('iced')) {
+    return {
+      boxClass: 'border-[#0D9488] bg-[#CCFBF1] text-[#115E59]',
+      titleTextClass: 'text-[#0D9488]',
+    };
+  }
+  if (m.includes('sugar') || m.includes('equal') || m.includes('sweetener')) {
+    return {
+      boxClass: 'border-[#C026D3] bg-[#FAE8FF] text-[#86198F]',
+      titleTextClass: 'text-[#C026D3]',
+    };
+  }
+  return {
+    boxClass: 'border-[#EA580C] bg-[#FFEDD5] text-[#9A3412]',
+    titleTextClass: 'text-[#EA580C]',
+  };
 }
 
 function getSizeAcronym(sizeName: string, menuEntries: MenuEntry[]): string {
@@ -232,17 +264,21 @@ function buildOrderAcronymTokens(
 
   for (const mod of parts.modifiers) {
     if (!mod.trim()) continue;
+    const style = getExtraVisualStyle(mod);
     tokens.push({
       text: getModifierAcronym(mod, menuEntries),
-      colorClass: 'text-[#1C1917]',
+      colorClass: style.titleTextClass,
+      blink: true,
     });
   }
 
   for (const sw of parts.sweeteners) {
     if (!sw.trim()) continue;
+    const style = getExtraVisualStyle(sw);
     tokens.push({
       text: getSweetenerAcronym(sw),
-      colorClass: 'text-[#1C1917]',
+      colorClass: style.titleTextClass,
+      blink: true,
     });
   }
 
@@ -676,7 +712,9 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           {acronymTokens.map((tok, tIdx) => (
                             <span
                               key={`${order.id}-fs-tok-${tIdx}`}
-                              className={tok.colorClass}
+                              className={`${tok.colorClass} ${
+                                tok.blink ? 'animate-modifier-blink' : ''
+                              }`}
                             >
                               {tok.text}
                             </span>
@@ -706,13 +744,14 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                         )}
 
                         {extras.length > 0 && (
-                          <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2.5 short:flex short:flex-wrap short:items-center short:gap-x-3.5 short:gap-y-1 short:space-y-0 short:pt-1.5">
+                          <div className="space-y-1.5 border-t border-[#E5DEC9] pt-2.5 short:flex short:flex-wrap short:items-center short:gap-1.5 short:space-y-0 short:pt-1.5">
                             {extras.map((extra, eIdx) => {
                               const emoji = getExtraEmoji(extra, menuEntries);
+                              const style = getExtraVisualStyle(extra);
                               return (
                                 <p
                                   key={`${order.id}-fs-ext-${eIdx}`}
-                                  className="flex items-center gap-2 font-sans text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#1C1917] short:gap-1.5 short:text-base"
+                                  className={`animate-modifier-blink flex items-center gap-2 rounded-xl border-2 px-3 py-1.5 font-sans text-lg sm:text-xl font-extrabold leading-snug tracking-tight short:gap-1.5 short:rounded-lg short:px-2 short:py-0.5 short:text-base ${style.boxClass}`}
                                 >
                                   {emoji && (
                                     <span
@@ -1007,7 +1046,9 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           {acronymTokens.map((tok, tIdx) => (
                             <span
                               key={`${order.id}-tok-${tIdx}`}
-                              className={tok.colorClass}
+                              className={`${tok.colorClass} ${
+                                tok.blink ? 'animate-modifier-blink' : ''
+                              }`}
                             >
                               {tok.text}
                             </span>
@@ -1040,10 +1081,11 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                           <div className="space-y-2 border-t border-[#E5DEC9] pt-2.5">
                             {extras.map((extra, eIdx) => {
                               const emoji = getExtraEmoji(extra, menuEntries);
+                              const style = getExtraVisualStyle(extra);
                               return (
                                 <p
                                   key={`${order.id}-ext-${eIdx}`}
-                                  className="flex items-center gap-2.5 font-sans text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#1C1917]"
+                                  className={`animate-modifier-blink flex items-center gap-2.5 rounded-xl border-2 px-3 py-2 font-sans text-lg sm:text-xl font-extrabold leading-snug tracking-tight ${style.boxClass}`}
                                 >
                                   {emoji && (
                                     <span aria-hidden="true" className="text-2xl leading-none">
@@ -1169,10 +1211,11 @@ export const PrepScreenB: React.FC<PrepScreenBProps> = ({
                       <div className="space-y-2 border-t border-[#E5DEC9] pt-2.5">
                         {extras.map((extra, eIdx) => {
                           const emoji = getExtraEmoji(extra, menuEntries);
+                          const style = getExtraVisualStyle(extra);
                           return (
                             <p
                               key={`${order.id}-done-ext-${eIdx}`}
-                              className="flex items-center gap-2.5 font-sans text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#1C1917]"
+                              className={`flex items-center gap-2.5 rounded-xl border-2 px-3 py-2 font-sans text-lg sm:text-xl font-extrabold leading-snug tracking-tight ${style.boxClass}`}
                             >
                               {emoji && (
                                 <span aria-hidden="true" className="text-2xl leading-none">
